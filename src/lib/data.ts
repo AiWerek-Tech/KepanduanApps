@@ -14,6 +14,7 @@ import {
   UserCheck,
   BarChart3,
   WifiOff,
+  TrendingUp,
 } from 'lucide-react';
 import type { RecommendContentInput } from '@/ai/flows/content-recommendation';
 
@@ -71,6 +72,11 @@ export const dashboardNavItems = [
     href: '/dashboard/materi',
     label: 'Materi',
     icon: BookOpen,
+  },
+  {
+    href: '/dashboard/progress',
+    label: 'Progres Saya',
+    icon: TrendingUp,
   },
   {
     href: '/dashboard/refleksi',

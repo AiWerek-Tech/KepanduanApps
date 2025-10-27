@@ -1,32 +1,94 @@
 
 'use client';
 
-import { useDoc } from '@/firebase';
-import type { Material } from '@/lib/types';
+import { useDoc, useUser, useCollection, useFirestore } from '@/firebase';
+import type { Material, UserProgress } from '@/lib/types';
 import { notFound } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { BookOpen, Youtube, FileText, Mic } from 'lucide-react';
+import { BookOpen, Youtube, FileText, Mic, CheckCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { collection, addDoc, serverTimestamp, where } from 'firebase/firestore';
+import { useMemo, useState } from 'react';
+import { useToast } from '@/hooks/use-toast';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 export default function MaterialDetailPage({ params }: { params: { id: string } }) {
-  const { data: material, loading } = useDoc<Material>(`materials/${params.id}`);
+  const { data: material, loading: materialLoading } = useDoc<Material>(`materials/${params.id}`);
+  const { user, loading: userLoading } = useUser();
+  const firestore = useFirestore();
+  const { toast } = useToast();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Fetch progress for this specific material for the current user
+  const { data: progressData, loading: progressLoading } = useCollection<UserProgress>(
+    user ? `users/${user.uid}/progress` : '',
+    {
+      where: ['materialId', '==', params.id],
+    }
+  );
+
+  const isCompleted = useMemo(() => progressData && progressData.length > 0, [progressData]);
+
+  const loading = materialLoading || userLoading || progressLoading;
+
+  const handleComplete = async () => {
+    if (!user || !firestore) {
+      toast({ variant: 'destructive', title: 'Error', description: 'You must be logged in.' });
+      return;
+    }
+    setIsSubmitting(true);
+    const progressCollectionRef = collection(firestore, `users/${user.uid}/progress`);
+
+    const newProgress: Omit<UserProgress, 'id'> = {
+      userId: user.uid,
+      materialId: params.id,
+      status: 'completed',
+      completedAt: serverTimestamp() as any,
+      clubYear: new Date().getFullYear().toString(), // Placeholder for club year
+    };
+    
+    addDoc(progressCollectionRef, newProgress)
+      .then(() => {
+        toast({ title: 'Progres Disimpan', description: `Anda telah menyelesaikan "${material?.title}".` });
+      })
+      .catch(err => {
+        const permissionError = new FirestorePermissionError({
+          path: progressCollectionRef.path,
+          operation: 'create',
+          requestResourceData: newProgress,
+        });
+        errorEmitter.emit('permission-error', permissionError);
+      })
+      .finally(() => {
+        setIsSubmitting(false);
+      });
+  };
 
   if (loading) {
     return (
       <div className="container py-12">
         <Skeleton className="h-10 w-3/4 mb-4" />
         <Skeleton className="h-4 w-1/2 mb-8" />
-        <Card>
-          <CardHeader>
-            <Skeleton className="h-6 w-1/4" />
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <Skeleton className="h-4 w-full" />
-            <Skeleton className="h-4 w-full" />
-            <Skeleton className="h-4 w-3/4" />
-          </CardContent>
-        </Card>
+        <div className="grid gap-8 lg:grid-cols-3">
+          <div className="lg:col-span-2 space-y-6">
+            <Card>
+              <CardHeader>
+                <Skeleton className="h-6 w-1/4" />
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-3/4" />
+              </CardContent>
+            </Card>
+          </div>
+          <div className="space-y-6">
+             <Card><CardContent className="p-6"><Skeleton className="h-10 w-full" /></CardContent></Card>
+             <Card><CardHeader><Skeleton className="h-5 w-24" /></CardHeader><CardContent className="space-y-3"><Skeleton className="h-9 w-full" /><Skeleton className="h-9 w-full" /></CardContent></Card>
+          </div>
+        </div>
       </div>
     );
   }
@@ -107,6 +169,25 @@ export default function MaterialDetailPage({ params }: { params: { id: string } 
         </div>
         
         <div className="space-y-6">
+            <Card>
+                <CardHeader>
+                    <CardTitle>Aksi</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    {isCompleted ? (
+                        <Button disabled className='w-full'>
+                            <CheckCircle className="mr-2 h-4 w-4" />
+                            Selesai
+                        </Button>
+                    ) : (
+                         <Button onClick={handleComplete} disabled={isSubmitting || !user} className='w-full'>
+                            {isSubmitting ? 'Menyimpan...' : 'Tandai sebagai Selesai'}
+                        </Button>
+                    )}
+                    {!user && !userLoading && <p className="text-xs text-center text-muted-foreground mt-2">Anda harus login untuk menyimpan progres.</p>}
+                </CardContent>
+            </Card>
+
             <Card>
                 <CardHeader>
                     <CardTitle>Sumber Daya</CardTitle>
