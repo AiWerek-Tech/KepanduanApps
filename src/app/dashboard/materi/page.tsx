@@ -56,7 +56,7 @@ export default function MateriPage() {
             <CardFooter>
                 <Button asChild className="w-full">
                     {/* The link will be updated later to a dynamic route */}
-                    <Link href={`/materi/${material.id}`}>
+                    <Link href={`/dashboard/materi/${material.id}`}>
                         <BookOpen className="mr-2 h-4 w-4" />
                         Baca Selengkapnya
                     </Link>

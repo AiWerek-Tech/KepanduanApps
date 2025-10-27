@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Menu, X } from 'lucide-react';
+import { Menu } from 'lucide-react';
 import { AppLogo } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
@@ -12,10 +12,6 @@ import { useState } from 'react';
 const navLinks = [
   { href: '/', label: 'Home' },
   { href: '/tentang', label: 'Tentang' },
-  { href: '/mars', label: 'Mars' },
-  { href: '/buku-panduan', label: 'Buku Panduan' },
-  { href: '/seragam', label: 'Seragam' },
-  { href: '/honors', label: 'Honors' },
 ];
 
 export default function Header() {
