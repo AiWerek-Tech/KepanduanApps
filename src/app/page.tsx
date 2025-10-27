@@ -26,10 +26,10 @@ export default function Home() {
             <div className="flex flex-col justify-center space-y-4">
               <div className="space-y-2">
                 <h1 className="font-headline text-3xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none">
-                  Selamat Datang di Adventurer's Compass
+                  Adventist Youth Junior Club Management System
                 </h1>
                 <p className="max-w-[600px] text-muted-foreground md:text-xl">
-                  Platform digital interaktif untuk pembelajaran dan pelatihan kelas Adventurer, Pathfinder, dan Master Guide.
+                  Platform digital terpadu untuk manajemen klub dan pembelajaran Kepanduan Advent.
                 </p>
               </div>
               <div className="flex flex-col gap-2 min-[400px]:flex-row">
@@ -76,28 +76,21 @@ export default function Home() {
               const classImage = PlaceHolderImages.find((img) => img.id === c.imageId);
               return (
                 <Card key={c.id} className="transform transition-transform duration-300 hover:scale-105 hover:shadow-2xl">
-                  <CardHeader className="p-0">
+                  <CardHeader className="p-0 flex items-center justify-center bg-white h-[250px]">
                     {classImage && (
                       <Image
                         src={classImage.imageUrl}
-                        alt={classImage.description}
+                        alt={c.name}
                         data-ai-hint={classImage.imageHint}
-                        width={600}
-                        height={400}
-                        className="rounded-t-2xl object-cover"
+                        width={200}
+                        height={200}
+                        className="rounded-t-2xl object-contain p-4"
                       />
                     )}
                   </CardHeader>
                   <CardContent className="p-6">
-                    <div className="flex items-center gap-4">
-                      <div className="rounded-full bg-primary/10 p-3 text-primary">
-                        {c.id === 'adventurer' && <Shield />}
-                        {c.id === 'pathfinder' && <Compass />}
-                        {c.id === 'master-guide' && <BookUser />}
-                      </div>
-                      <CardTitle className="font-headline text-2xl">{c.name}</CardTitle>
-                    </div>
-                    <CardDescription className="mt-4">{c.description}</CardDescription>
+                     <CardTitle className="font-headline text-2xl mb-4 text-center">{c.name}</CardTitle>
+                    <CardDescription>{c.description}</CardDescription>
                   </CardContent>
                 </Card>
               );

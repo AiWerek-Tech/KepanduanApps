@@ -8,7 +8,7 @@ export default function Footer() {
         <div className="flex flex-col items-center gap-4 px-8 md:flex-row md:gap-2 md:px-0">
           <AppLogo className="h-6 w-6 text-primary hidden sm:block" />
           <p className="text-center text-sm leading-loose text-muted-foreground md:text-left">
-            &copy; {new Date().getFullYear()} Adventurer's Compass. All rights reserved.
+            &copy; {new Date().getFullYear()} Adventist Youth Junior Club Management System. All rights reserved.
           </p>
         </div>
       </div>

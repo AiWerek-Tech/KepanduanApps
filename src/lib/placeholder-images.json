@@ -8,21 +8,21 @@
     },
     {
       "id": "adventurer-class",
-      "description": "Young children playing and learning together outdoors.",
-      "imageUrl": "https://images.unsplash.com/photo-1621354598022-16599af1b8b2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxjaGlsZHJlbiUyMHBsYXlpbmd8ZW58MHx8fHwxNzYxNTM4MDU2fDA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "children playing"
+      "description": "Adventurer Club Logo",
+      "imageUrl": "https://www.clubministries.org/wp-content/uploads/Adventurers-Logo_800x800.png",
+      "imageHint": "adventurer logo"
     },
     {
       "id": "pathfinder-class",
-      "description": "Teenagers hiking in the mountains, representing the Pathfinder spirit.",
-      "imageUrl": "https://images.unsplash.com/photo-1612989429732-0c2bbb244802?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8dGVlbmFnZXJzJTIwaGlraW5nfGVufDB8fHx8MTc2MTUzODA1Nnww&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "teenagers hiking"
+      "description": "Pathfinder Club Logo",
+      "imageUrl": "https://clubministries.org/wp-content/uploads/Pathfinder_Logo-Flat_Small.png",
+      "imageHint": "pathfinder logo"
     },
     {
       "id": "master-guide-class",
-      "description": "A mentor guiding a younger person, representing leadership and teaching.",
-      "imageUrl": "https://images.unsplash.com/photo-1646579886135-068c73800308?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxtZW50b3IlMjB0ZWFjaGluZ3xlbnwwfHx8fDE3NjE1MzM3OTN8MA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "mentor teaching"
+      "description": "Master Guide Club Logo",
+      "imageUrl": "https://www.clubministries.org/wp-content/uploads/NAD-MG_Logo_Small.png",
+      "imageHint": "master guide logo"
     },
     {
       "id": "about-us-banner",
