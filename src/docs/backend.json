@@ -98,6 +98,17 @@
         },
         "required": ["title"]
     },
+    "Honor": {
+      "title": "Honor",
+      "description": "Represents a single skill-based honor or award.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "category": { "type": "string", "enum": ["ADRA", "Outdoor Industries", "Vocational", "Animal Husbandry", "Spiritual", "Arts & Crafts", "Health & Science"] },
+        "patchImageUrl": { "type": "string", "format": "uri" }
+      },
+      "required": ["name", "category"]
+    },
     "UserProgress": {
         "title": "User Progress",
         "description": "Tracks a user's completion of a specific learning material.",
@@ -190,6 +201,10 @@
       "/materials/{materialId}": {
           "schema": { "$ref": "#/entities/Material" },
           "description": "Stores all learning materials, shared across clubs."
+      },
+      "/honors/{honorId}": {
+          "schema": { "$ref": "#/entities/Honor" },
+          "description": "Stores all available honors/awards."
       },
       "/users/{userId}/progress/{progressId}": {
           "schema": { "$ref": "#/entities/UserProgress" },

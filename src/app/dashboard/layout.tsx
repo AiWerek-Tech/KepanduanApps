@@ -111,6 +111,13 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                         </Link>
                     </SidebarMenuButton>
                 </SidebarMenuItem>
+                <SidebarMenuItem>
+                    <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/admin/honors')}>
+                        <Link href="/dashboard/admin/honors">
+                            <span>Manage Honors</span>
+                        </Link>
+                    </SidebarMenuButton>
+                </SidebarMenuItem>
               </SidebarMenu>
             </SidebarGroup>
           )}

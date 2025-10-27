@@ -40,6 +40,13 @@ export interface Material {
     updatedAt?: Timestamp;
 }
 
+export interface Honor {
+    id: string; // Document ID
+    name: string;
+    category: 'ADRA' | 'Outdoor Industries' | 'Vocational' | 'Animal Husbandry' | 'Spiritual' | 'Arts & Crafts' | 'Health & Science';
+    patchImageUrl?: string;
+}
+
 export interface Reflection {
     id: string; // Document ID
     userId: string;
