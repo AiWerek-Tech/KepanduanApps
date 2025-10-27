@@ -21,7 +21,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { dashboardNavItems } from '@/lib/data';
 import { Button } from '@/components/ui/button';
-import { LogOut, Settings, Shield, Star } from 'lucide-react';
+import { LogOut, Settings, Shield, Star, Library } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useAuth, useUser, useDoc } from '@/firebase';
 import { signOut } from 'firebase/auth';
@@ -49,6 +49,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }
   
   const isGlobalAdmin = userProfile?.appRole === 'Global Admin';
+  const isConferenceAdmin = userProfile?.appRole === 'Conference Admin';
   const isClubDirector = userProfile?.appRole === 'Club Director';
 
   return (
@@ -79,6 +80,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               </SidebarMenuItem>
             ))}
           </SidebarMenu>
+          
           {isClubDirector && (
             <SidebarGroup>
               <SidebarSeparator className="my-2" />
@@ -94,6 +96,23 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               </SidebarMenu>
             </SidebarGroup>
           )}
+
+          {(isConferenceAdmin || isGlobalAdmin) && (
+            <SidebarGroup>
+              <SidebarSeparator className="my-2" />
+              <SidebarGroupLabel className="flex items-center gap-2"><Library /> <span>Conference</span></SidebarGroupLabel>
+              <SidebarMenu>
+                 <SidebarMenuItem>
+                    <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/conference')}>
+                        <Link href="/dashboard/conference">
+                            <span>Conference Dashboard</span>
+                        </Link>
+                    </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroup>
+          )}
+
           {isGlobalAdmin && (
              <SidebarGroup>
               <SidebarSeparator className="my-2" />

@@ -9,6 +9,7 @@ export interface UserProfile {
     displayName?: string;
     photoURL?: string;
     clubId?: string;
+    conferenceId?: string;
     appRole: 'Global Admin' | 'Conference Admin' | 'Club Director' | 'Adventurer' | 'Pathfinder' | 'Master Guide' | 'Contributor';
     clubPositions?: string[];
     currentClass?: string;

@@ -28,6 +28,10 @@
             "type": "string",
             "description": "The ID of the club this user belongs to."
         },
+        "conferenceId": {
+            "type": "string",
+            "description": "The ID of the conference this user is associated with."
+        },
         "appRole": {
           "type": "string",
           "description": "The primary role of the user in the application, determining their base dashboard.",

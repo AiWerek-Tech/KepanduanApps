@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -25,6 +26,7 @@ export default function AdminUsersPage() {
       <TableRow key={index}>
         <TableCell><Skeleton className="h-5 w-3/4" /></TableCell>
         <TableCell><Skeleton className="h-5 w-1/2" /></TableCell>
+        <TableCell><Skeleton className="h-5 w-1/4" /></TableCell>
         <TableCell><Skeleton className="h-5 w-1/4" /></TableCell>
         <TableCell><Skeleton className="h-5 w-1/4" /></TableCell>
         <TableCell className="text-right"><Skeleton className="h-9 w-10 ml-auto" /></TableCell>
@@ -67,14 +69,15 @@ export default function AdminUsersPage() {
               <TableHead>Display Name</TableHead>
               <TableHead>Email</TableHead>
               <TableHead>App Role</TableHead>
+              <TableHead>Conference ID</TableHead>
               <TableHead>Club ID</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {loading && renderSkeletons()}
-            {error && <TableRow><TableCell colSpan={5} className="text-center text-destructive">Failed to load users: {error.message}</TableCell></TableRow>}
-            {!loading && !users?.length && <TableRow><TableCell colSpan={5} className="text-center">No users found.</TableCell></TableRow>}
+            {error && <TableRow><TableCell colSpan={6} className="text-center text-destructive">Failed to load users: {error.message}</TableCell></TableRow>}
+            {!loading && !users?.length && <TableRow><TableCell colSpan={6} className="text-center">No users found.</TableCell></TableRow>}
             {users?.map((user) => (
               <TableRow key={user.id}>
                 <TableCell className="font-medium">{user.displayName || 'N/A'}</TableCell>
@@ -82,6 +85,7 @@ export default function AdminUsersPage() {
                 <TableCell>
                     {user.appRole ? <Badge variant={getBadgeVariant(user.appRole)}>{user.appRole}</Badge> : <Badge variant="secondary">N/A</Badge>}
                 </TableCell>
+                <TableCell>{user.conferenceId || 'N/A'}</TableCell>
                 <TableCell>{user.clubId || 'N/A'}</TableCell>
                 <TableCell className="text-right">
                     <UserForm userProfile={user} onSuccess={refetch} />

@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useForm } from 'react-hook-form';
@@ -29,7 +30,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useState, useEffect } from 'react';
-import type { UserProfile, Club } from '@/lib/types';
+import type { UserProfile, Club, Conference } from '@/lib/types';
 import { useFirestore, useCollection } from '@/firebase';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
@@ -42,6 +43,7 @@ const appRoles: UserProfile['appRole'][] = ["Global Admin", "Conference Admin", 
 const formSchema = z.object({
   appRole: z.enum(appRoles as [string, ...string[]]),
   clubId: z.string().optional(),
+  conferenceId: z.string().optional(),
 });
 
 type UserFormProps = {
@@ -56,12 +58,14 @@ export default function UserForm({ userProfile, onSuccess }: UserFormProps) {
   const { toast } = useToast();
   
   const { data: clubs, loading: clubsLoading } = useCollection<Club>('clubs');
+  const { data: conferences, loading: conferencesLoading } = useCollection<Conference>('conferences');
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       appRole: userProfile.appRole || 'Adventurer',
       clubId: userProfile.clubId || '',
+      conferenceId: userProfile.conferenceId || '',
     },
   });
 
@@ -69,6 +73,7 @@ export default function UserForm({ userProfile, onSuccess }: UserFormProps) {
     form.reset({
       appRole: userProfile.appRole || 'Adventurer',
       clubId: userProfile.clubId || '',
+      conferenceId: userProfile.conferenceId || '',
     });
   }, [userProfile, form, open]);
 
@@ -79,7 +84,8 @@ export default function UserForm({ userProfile, onSuccess }: UserFormProps) {
 
     const dataToUpdate = {
         appRole: values.appRole,
-        clubId: values.clubId || null, // Store null if empty
+        clubId: values.clubId || null,
+        conferenceId: values.conferenceId || null,
     };
 
     setDoc(userDocRef, dataToUpdate, { merge: true })
@@ -117,7 +123,7 @@ export default function UserForm({ userProfile, onSuccess }: UserFormProps) {
         <DialogHeader>
           <DialogTitle>Edit User: {userProfile.displayName}</DialogTitle>
           <DialogDescription>
-            Update the user's role and club affiliation.
+            Update the user's role and affiliation.
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -137,6 +143,29 @@ export default function UserForm({ userProfile, onSuccess }: UserFormProps) {
                     <SelectContent>
                       {appRoles.map(role => (
                           <SelectItem key={role} value={role}>{role}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="conferenceId"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Conference</FormLabel>
+                   <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger disabled={conferencesLoading}>
+                        <SelectValue placeholder={conferencesLoading ? "Loading..." : "Assign to a conference"} />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="">None</SelectItem>
+                      {conferences?.map(conf => (
+                          <SelectItem key={conf.id} value={conf.id}>{conf.name}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
