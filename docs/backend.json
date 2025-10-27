@@ -1,0 +1,137 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Represents a user's profile in the system.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "The user's unique ID from Firebase Auth."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "The user's email address."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The user's display name."
+        },
+        "photoURL": {
+          "type": "string",
+          "format": "uri",
+          "description": "URL for the user's profile picture."
+        },
+        "role": {
+          "type": "string",
+          "description": "The role of the user in the application.",
+          "enum": ["Adventurer", "Pathfinder", "CMG", "Master Guide", "Contributor", "Admin"]
+        },
+        "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The timestamp when the user profile was created."
+        }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "Material": {
+        "title": "Learning Material",
+        "description": "Represents a single piece of learning material.",
+        "type": "object",
+        "properties": {
+            "title": {
+                "type": "string"
+            },
+            "textContent": {
+                "type": "string"
+            },
+            "pdfUrl": {
+                "type": "string",
+                "format": "uri"
+            },
+            "audioUrl": {
+                "type": "string",
+                "format": "uri"
+            },
+            "youtubeUrl": {
+                "type": "string",
+                "format": "uri"
+            }
+        },
+        "required": ["title"]
+    },
+    "Reflection": {
+        "title": "User Reflection",
+        "description": "A user's reflection on a learning material.",
+        "type": "object",
+        "properties": {
+            "userId": {
+                "type": "string"
+            },
+            "materialId": {
+                "type": "string"
+            },
+            "content": {
+                "type": "string"
+            },
+            "createdAt": {
+                "type": "string",
+                "format": "date-time"
+            }
+        },
+        "required": ["userId", "materialId", "content", "createdAt"]
+    },
+    "Notification": {
+        "title": "Notification",
+        "description": "A notification for a user or all users.",
+        "type": "object",
+        "properties": {
+            "title": {
+                "type": "string"
+            },
+            "content": {
+                "type": "string"
+            },
+            "userId": {
+                "type": "string"
+            },
+            "createdAt": {
+                "type": "string",
+                "format": "date-time"
+            }
+        },
+        "required": ["title", "content", "createdAt"]
+    }
+  },
+  "auth": {
+    "providers": ["email"]
+  },
+  "firestore": {
+      "/users/{userId}": {
+          "schema": {
+              "$ref": "#/entities/UserProfile"
+          },
+          "description": "Stores public user profile information."
+      },
+      "/materials/{materialId}": {
+          "schema": {
+              "$ref": "#/entities/Material"
+          },
+          "description": "Stores all learning materials."
+      },
+      "/reflections/{reflectionId}": {
+            "schema": {
+                "$ref": "#/entities/Reflection"
+            },
+            "description": "Stores user reflections on materials."
+      },
+      "/notifications/{notificationId}": {
+          "schema": {
+                "$ref": "#/entities/Notification"
+            },
+            "description": "Stores notifications for users."
+      }
+  }
+}
