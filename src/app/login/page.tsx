@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -55,10 +56,14 @@ export default function LoginPage() {
       router.push('/dashboard');
     } catch (error: any) {
       console.error('Login failed:', error);
+      let description = 'Email atau password salah. Silakan coba lagi.';
+      if (error.code?.includes('blocked')) {
+        description = 'Login saat ini diblokir oleh konfigurasi proyek. Silakan hubungi admin.';
+      }
       toast({
         variant: 'destructive',
         title: 'Login Gagal',
-        description: 'Email atau password salah. Silakan coba lagi.',
+        description,
       });
     } finally {
       setLoading(false);

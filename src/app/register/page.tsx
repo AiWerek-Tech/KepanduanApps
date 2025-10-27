@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile } from 'firebase/auth';
+import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 
 import { Button } from '@/components/ui/button';
@@ -77,14 +77,6 @@ export default function RegisterPage() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setLoading(true);
     try {
-      // TEMPORARY CHANGE: Use signIn instead of createUser to bypass sign-up block for testing.
-      // After fixing the GCP config, this should be changed back to createUserWithEmailAndPassword.
-      console.log('Attempting to sign in for testing purposes...');
-      const userCredential = await signInWithEmailAndPassword(auth, values.email, values.password);
-      console.log('Sign in successful for testing.');
-      
-      /* 
-      // ORIGINAL REGISTRATION CODE - Temporarily disabled due to project-level block
       const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
       const user = userCredential.user;
 
@@ -115,28 +107,27 @@ export default function RegisterPage() {
             errorEmitter.emit('permission-error', permissionError);
             throw permissionError;
         });
-      */
 
       toast({
-        title: 'Login Berhasil! (Mode Uji Coba)',
+        title: 'Pendaftaran Berhasil!',
         description: 'Anda akan diarahkan ke dasbor.',
       });
       router.push('/dashboard');
 
     } catch (error: any) {
-      console.error('Operation failed:', error);
+      console.error('Registration failed:', error);
       let description = 'Terjadi kesalahan. Silakan coba lagi.';
-      if (error.code === 'auth/email-already-in-use' || error.code?.includes('signup-are-blocked')) {
-        description = 'Pendaftaran pengguna diblokir di level proyek. Halaman ini untuk sementara berfungsi sebagai login. Pastikan Anda telah membuat pengguna secara manual di Firebase Console.';
-      } else if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code?.includes('signinwithpassword-are-blocked')) {
-        description = 'Login gagal. Pastikan email dan password benar, dan login diizinkan di proyek Anda.';
+      if (error.code === 'auth/email-already-in-use') {
+        description = 'Email ini sudah terdaftar. Silakan gunakan email lain atau masuk.';
+      } else if (error.code?.includes('blocked')) {
+        description = 'Pendaftaran saat ini diblokir oleh konfigurasi proyek. Silakan hubungi admin.';
       }
       else if (error instanceof FirestorePermissionError) {
         description = 'Gagal menyimpan profil pengguna. Anda mungkin tidak memiliki izin.';
       }
       toast({
         variant: 'destructive',
-        title: 'Operasi Gagal',
+        title: 'Pendaftaran Gagal',
         description,
       });
     } finally {
@@ -148,9 +139,9 @@ export default function RegisterPage() {
     <div className="flex items-center justify-center min-h-[calc(100vh-10rem)] py-12">
       <Card className="w-full max-w-md">
         <CardHeader>
-          <CardTitle className="text-2xl font-headline">Buat Akun Uji Coba / Login</CardTitle>
+          <CardTitle className="text-2xl font-headline">Buat Akun Baru</CardTitle>
           <CardDescription>
-            Karena pendaftaran/login diblokir di level proyek, halaman ini untuk sementara berfungsi sebagai login. Buat pengguna secara manual di Firebase Console terlebih dahulu.
+            Isi formulir di bawah ini untuk memulai petualangan Anda.
           </CardDescription>
         </CardHeader>
         <Form {...form}>
@@ -161,7 +152,7 @@ export default function RegisterPage() {
                 name="fullName"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Nama Lengkap (Diabaikan saat login)</FormLabel>
+                    <FormLabel>Nama Lengkap</FormLabel>
                     <FormControl>
                       <Input placeholder="John Doe" {...field} disabled={loading} />
                     </FormControl>
@@ -200,7 +191,7 @@ export default function RegisterPage() {
                 name="appRole"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Peran (Diabaikan saat login)</FormLabel>
+                    <FormLabel>Peran</FormLabel>
                     <Select onValueChange={field.onChange} defaultValue={field.value} disabled={loading}>
                       <FormControl>
                         <SelectTrigger>
@@ -222,7 +213,7 @@ export default function RegisterPage() {
                 name="conferenceId"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Afiliasi Konferens (Diabaikan saat login)</FormLabel>
+                    <FormLabel>Afiliasi Konferens (Opsional)</FormLabel>
                     <Select onValueChange={field.onChange} value={field.value || ''} disabled={conferencesLoading || loading}>
                       <FormControl>
                         <SelectTrigger>
@@ -245,7 +236,7 @@ export default function RegisterPage() {
                 name="clubId"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Afiliasi Klub (Diabaikan saat login)</FormLabel>
+                    <FormLabel>Afiliasi Klub (Opsional)</FormLabel>
                     <Select onValueChange={field.onChange} value={field.value || ''} disabled={clubsLoading || loading}>
                       <FormControl>
                         <SelectTrigger>
@@ -266,12 +257,12 @@ export default function RegisterPage() {
             </CardContent>
             <CardFooter className="flex flex-col">
               <Button type="submit" className="w-full" disabled={loading}>
-                {loading ? 'Memproses...' : 'Login (Mode Uji Coba)'}
+                {loading ? 'Memproses...' : 'Buat Akun'}
               </Button>
               <div className="mt-4 text-center text-sm">
-                Login ke akun yang ada.{' '}
+                Sudah punya akun?{' '}
                 <Link href="/login" className="underline">
-                  Pergi ke halaman login asli
+                  Masuk
                 </Link>
               </div>
             </CardFooter>
