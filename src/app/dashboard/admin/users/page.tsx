@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useCollection, useFirestore } from '@/firebase';
+import { useCollection } from '@/firebase';
 import type { UserProfile } from '@/lib/types';
 import {
   Table,
@@ -11,13 +11,14 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
-import { Pencil } from 'lucide-react';
+import UserForm from './user-form';
+import { Button } from '@/components/ui/button';
+import { PlusCircle } from 'lucide-react';
 
 export default function AdminUsersPage() {
-  const { data: users, loading, error } = useCollection<UserProfile>('users');
+  const { data: users, loading, error, refetch } = useCollection<UserProfile>('users');
 
   const renderSkeletons = () => (
     Array.from({ length: 5 }).map((_, index) => (
@@ -51,7 +52,10 @@ export default function AdminUsersPage() {
             View, assign roles, and manage all users in the system.
           </p>
         </div>
-        {/* User management form will go here */}
+        <Button disabled>
+            <PlusCircle className="mr-2 h-4 w-4" />
+            Add User (Coming Soon)
+        </Button>
       </div>
 
       <div className="border rounded-lg">
@@ -74,13 +78,11 @@ export default function AdminUsersPage() {
                 <TableCell className="font-medium">{user.displayName || 'N/A'}</TableCell>
                 <TableCell>{user.email}</TableCell>
                 <TableCell>
-                    <Badge variant={getBadgeVariant(user.appRole)}>{user.appRole}</Badge>
+                    {user.appRole ? <Badge variant={getBadgeVariant(user.appRole)}>{user.appRole}</Badge> : <Badge variant="secondary">N/A</Badge>}
                 </TableCell>
                 <TableCell>{user.clubId || 'N/A'}</TableCell>
                 <TableCell className="text-right">
-                    <Button variant="ghost" size="icon" disabled>
-                        <Pencil className="h-4 w-4" />
-                    </Button>
+                    <UserForm userProfile={user} onSuccess={refetch} />
                 </TableCell>
               </TableRow>
             ))}
