@@ -9,6 +9,7 @@ import {
   Bell,
   MessageSquare,
   Shield,
+  Sparkles,
 } from 'lucide-react';
 import type { RecommendContentInput } from '@/ai/flows/content-recommendation';
 
