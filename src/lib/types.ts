@@ -1,3 +1,5 @@
+import type { Timestamp } from 'firebase/firestore';
+
 export interface Material {
     id: string;
     title: string;
@@ -14,7 +16,7 @@ export interface Reflection {
     userId: string;
     materialId: string;
     content: string;
-    createdAt: firebase.firestore.Timestamp | Date;
+    createdAt: Timestamp | Date;
 }
 
 export interface Notification {
@@ -22,7 +24,7 @@ export interface Notification {
     title: string;
     content: string;
     userId?: string;
-    createdAt: firebase.firestore.Timestamp | Date;
+    createdAt: Timestamp | Date;
 }
 
 export interface UserProfile {
@@ -31,5 +33,5 @@ export interface UserProfile {
     displayName: string;
     photoURL?: string;
     role: 'Adventurer' | 'Pathfinder' | 'CMG' | 'Master Guide' | 'Contributor' | 'Admin';
-    createdAt: firebase.firestore.Timestamp | Date;
+    createdAt: Timestamp | Date;
 }

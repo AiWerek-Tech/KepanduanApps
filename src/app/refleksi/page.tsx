@@ -21,12 +21,12 @@ export default function RefleksiPage() {
 
     // Fetching existing reflections for the logged-in user
     const { data: reflections, loading, error } = useCollection<Reflection>('reflections', {
-        where: ['userId', '==', user?.uid || '']
+        where: user ? ['userId', '==', user.uid] : undefined
     });
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!user || !newReflection.trim()) return;
+        if (!user || !firestore || !newReflection.trim()) return;
 
         setLoadingSubmit(true);
         const reflectionData = {
@@ -97,7 +97,7 @@ export default function RefleksiPage() {
                                 onChange={(e) => setNewReflection(e.target.value)}
                                 disabled={!user || loadingSubmit}
                             />
-                            {!user && <p className="text-sm text-destructive mt-2">Anda harus masuk untuk menulis refleksi.</p>}
+                            {!user && !loading && <p className="text-sm text-destructive mt-2">Anda harus masuk untuk menulis refleksi.</p>}
                         </CardContent>
                         <CardFooter>
                             <Button type="submit" disabled={!user || loadingSubmit || !newReflection.trim()}>
@@ -113,7 +113,7 @@ export default function RefleksiPage() {
                     {loading && renderSkeletons()}
                     {error && <p className="text-destructive">Gagal memuat refleksi: {error.message}</p>}
                     {!loading && !reflections?.length && (
-                        <p className="text-muted-foreground">Anda belum memiliki refleksi.</p>
+                        <p className="text-muted-foreground">{user ? 'Anda belum memiliki refleksi.' : 'Masuk untuk melihat riwayat refleksi Anda.'}</p>
                     )}
                     {reflections?.map((reflection) => (
                         <Card key={reflection.id}>

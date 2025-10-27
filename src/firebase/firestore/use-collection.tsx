@@ -32,19 +32,29 @@ export function useCollection<T>(
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
 
+  const whereClause = options?.where;
+
   const collectionQuery = useMemo(() => {
     if (!firestore) return null;
+    // If whereClause is defined but the value is falsy (e.g., empty string), don't create the query yet.
+    if (whereClause && !whereClause[2]) return null;
 
     let q: Query | CollectionReference = collection(firestore, path);
 
-    if (options?.where) {
-      q = query(q, where(...options.where));
+    if (whereClause) {
+      q = query(q, where(...whereClause));
     }
     return q;
-  }, [firestore, path, options?.where]);
+  }, [firestore, path, whereClause]);
 
   useEffect(() => {
-    if (!collectionQuery) return;
+    // If the query couldn't be constructed (e.g., missing user ID),
+    // set loading to false and don't proceed.
+    if (!collectionQuery) {
+      setLoading(false);
+      setData([]); // Set data to empty array to avoid null state
+      return;
+    }
 
     setLoading(true);
 
