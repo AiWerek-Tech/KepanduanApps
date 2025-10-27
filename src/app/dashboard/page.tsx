@@ -71,10 +71,10 @@ export default function DashboardPage() {
         <Card>
           <CardHeader>
             <CardTitle>Peran Saat Ini</CardTitle>
-            <CardDescription>Kelas Anda</CardDescription>
+            <CardDescription>Status Anda dalam sistem</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="text-4xl font-bold">{userProfile?.appRole || 'Adventurer'}</div>
+            <div className="text-2xl font-bold">{userProfile?.appRole || 'Anggota'}</div>
           </CardContent>
         </Card>
       </div>

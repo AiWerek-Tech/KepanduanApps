@@ -4,7 +4,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { BookOpen, Sparkles, Users } from 'lucide-react'; // Added Sparkles here
+import { BookOpen, Sparkles, Users } from 'lucide-react';
 
 export default function AdminDashboardPage() {
     return (

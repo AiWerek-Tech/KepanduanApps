@@ -85,8 +85,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <SidebarMenu>
                 <SidebarMenuItem>
                     <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/admin')}>
-                        <Link href="/dashboard/admin/materi">
-                            <span>Manage Materials</span>
+                        <Link href="/dashboard/admin">
+                            <span>Admin Dashboard</span>
                         </Link>
                     </SidebarMenuButton>
                 </SidebarMenuItem>

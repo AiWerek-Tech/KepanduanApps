@@ -32,6 +32,7 @@ import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
+import type { UserProfile } from '@/lib/types';
 
 const formSchema = z.object({
   fullName: z.string().min(2, { message: 'Full name must be at least 2 characters.' }),
@@ -66,13 +67,13 @@ export default function RegisterPage() {
         displayName: values.fullName,
       });
 
-      const userProfile = {
+      const userProfile: Omit<UserProfile, 'id'> = {
         uid: user.uid,
         email: values.email,
         displayName: values.fullName,
         photoURL: user.photoURL || '',
         appRole: 'System Admin', // Set default role to System Admin for initial setup
-        createdAt: serverTimestamp(),
+        createdAt: serverTimestamp() as any,
       };
       
       const userDocRef = doc(firestore, 'users', user.uid);
