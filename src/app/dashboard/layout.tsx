@@ -68,8 +68,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="icon" className="overflow-hidden rounded-full">
                   <Avatar>
-                    <AvatarImage src="https://picsum.photos/seed/avatar/40/40" alt="@shadcn" />
-                    <AvatarFallback>PF</AvatarFallback>
+                    <AvatarImage src="https://picsum.photos/seed/avatar/40/40" alt="User Avatar" />
+                    <AvatarFallback>U</AvatarFallback>
                   </Avatar>
                 </Button>
               </DropdownMenuTrigger>

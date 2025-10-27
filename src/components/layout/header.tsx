@@ -12,6 +12,10 @@ import { useState } from 'react';
 const navLinks = [
   { href: '/', label: 'Home' },
   { href: '/tentang', label: 'Tentang' },
+  { href: '/mars', label: 'Mars' },
+  { href: '/buku-panduan', label: 'Buku Panduan' },
+  { href: '/seragam', label: 'Seragam' },
+  { href: '/honors', label: 'Honors' },
 ];
 
 export default function Header() {
