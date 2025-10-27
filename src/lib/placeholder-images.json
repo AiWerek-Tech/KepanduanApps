@@ -29,6 +29,24 @@
       "description": "A group of diverse people working together in a community project.",
       "imageUrl": "https://images.unsplash.com/photo-1553073520-80b5ad5ec870?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8Y29tbXVuaXR5JTIwc2VydmljZXxlbnwwfHx8fDE3NjE0NTMwNjl8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "community service"
+    },
+    {
+      "id": "adventurer-uniform-placeholder",
+      "description": "A photo of an Adventurer scout uniform.",
+      "imageUrl": "https://images.unsplash.com/photo-1573146024043-343551249d6c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxzY291dCUyMHVuaWZvcm18ZW58MHx8fHwxNzYxNTQ0NTIzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "scout uniform"
+    },
+    {
+      "id": "pathfinder-uniform-placeholder",
+      "description": "A detailed photo of a Pathfinder scout uniform.",
+      "imageUrl": "https://images.unsplash.com/photo-1759523207793-ef101df18494?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxzY291dCUyMHVuaWZvcm0lMjBkZXRhaWx8ZW58MHx8fHwxNzYxNTQ0NTIzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "scout uniform detail"
+    },
+    {
+      "id": "master-guide-uniform-placeholder",
+      "description": "A photo of a Master Guide leader uniform.",
+      "imageUrl": "https://images.unsplash.com/photo-1623232275123-b13f040cab67?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxsZWFkZXIlMjB1bmlmb3JtfGVufDB8fHx8MTc2MTU0NDUyM3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "leader uniform"
     }
   ]
 }

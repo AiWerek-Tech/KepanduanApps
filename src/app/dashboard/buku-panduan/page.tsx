@@ -1,14 +1,19 @@
 
+'use client';
+
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { Download } from 'lucide-react';
 
+// NOTE: These IDs are placeholders. Replace them with your actual Google Drive file IDs.
 const guideBooks = [
-  { id: 'adv-manual', title: "Adventurer Director's Manual", fileId: 'ADVENTURER_MANUAL_ID' },
-  { id: 'path-investiture', title: 'Pathfinder Investiture Achievement', fileId: 'PATHFINDER_INVESTITURE_ID' },
-  { id: 'mg-curriculum', title: 'Master Guide Curriculum (SSD Adapted)', fileId: 'MASTERGUIDE_CURRICULUM_ID' },
+  { id: 'adv-manual', title: "Adventurer Director's Manual", fileId: '1-a-b-c-d-e' },
+  { id: 'path-investiture', title: 'Pathfinder Investiture Achievement', fileId: '1-f-g-h-i-j' },
+  { id: 'mg-curriculum', title: 'Master Guide Curriculum (SSD Adapted)', fileId: '1-k-l-m-n-o' },
 ];
+
+const getGoogleDriveViewUrl = (fileId: string) => `https://drive.google.com/file/d/${fileId}/view`;
 
 export default function BukuPanduanPage() {
   return (
@@ -31,8 +36,7 @@ export default function BukuPanduanPage() {
                 Dokumen ini berisi panduan lengkap untuk pembina. Klik untuk melihat atau mengunduh.
               </p>
               <Button asChild className="w-full">
-                {/* The link will be updated with Google Drive embed logic */}
-                <Link href="#">
+                <Link href={getGoogleDriveViewUrl(book.fileId)} target="_blank" rel="noopener noreferrer">
                   <Download className="mr-2 h-4 w-4" />
                   Lihat Panduan
                 </Link>
@@ -42,7 +46,7 @@ export default function BukuPanduanPage() {
         ))}
       </div>
        <p className="text-center text-sm text-muted-foreground pt-8">
-          Integrasi dengan Google Drive untuk menampilkan PDF akan ditambahkan pada tahap berikutnya.
+          Tautan di atas adalah placeholder. Ganti File ID di kode untuk menautkan ke file Anda.
         </p>
     </div>
   );
