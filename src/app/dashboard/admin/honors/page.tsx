@@ -118,7 +118,7 @@ export default function AdminHonorsPage() {
               <TableRow key={honor.id}>
                 <TableCell>
                   {honor.patchImageUrl ? (
-                    <Image src={honor.patchImageUrl} alt={honor.name} width={40} height={40} className="rounded-full" />
+                    <Image src={honor.patchImageUrl} alt={honor.name} width={40} height={40} className="rounded-full object-cover" />
                   ) : (
                     <div className="h-10 w-10 rounded-full bg-muted flex items-center justify-center text-xs text-muted-foreground">
                       No img

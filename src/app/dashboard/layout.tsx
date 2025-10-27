@@ -21,7 +21,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { dashboardNavItems } from '@/lib/data';
 import { Button } from '@/components/ui/button';
-import { LogOut, Settings, Shield, Star, Library, Building } from 'lucide-react';
+import { LogOut, Settings, Shield, Star, Library } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useAuth, useUser, useDoc } from '@/firebase';
 import { signOut } from 'firebase/auth';

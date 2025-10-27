@@ -68,14 +68,16 @@ export default function HonorForm({ honor, onSuccess }: HonorFormProps) {
   });
 
   useEffect(() => {
-    if (honor) {
-      form.reset(honor);
-    } else {
-      form.reset({
-        name: '',
-        category: 'ADRA',
-        patchImageUrl: '',
-      });
+    if (open) {
+      if (honor) {
+        form.reset(honor);
+      } else {
+        form.reset({
+          name: '',
+          category: 'ADRA',
+          patchImageUrl: '',
+        });
+      }
     }
   }, [honor, form, open]);
 
