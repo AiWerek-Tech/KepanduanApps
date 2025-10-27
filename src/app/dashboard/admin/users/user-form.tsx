@@ -32,7 +32,7 @@ import {
 import { useState, useEffect } from 'react';
 import type { UserProfile, Club, Conference } from '@/lib/types';
 import { useFirestore, useCollection } from '@/firebase';
-import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, setDoc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
@@ -70,11 +70,13 @@ export default function UserForm({ userProfile, onSuccess }: UserFormProps) {
   });
 
   useEffect(() => {
-    form.reset({
-      appRole: userProfile.appRole || 'Adventurer',
-      clubId: userProfile.clubId || '',
-      conferenceId: userProfile.conferenceId || '',
-    });
+    if (open) {
+      form.reset({
+        appRole: userProfile.appRole || 'Adventurer',
+        clubId: userProfile.clubId || '',
+        conferenceId: userProfile.conferenceId || '',
+      });
+    }
   }, [userProfile, form, open]);
 
 
@@ -134,7 +136,7 @@ export default function UserForm({ userProfile, onSuccess }: UserFormProps) {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Application Role</FormLabel>
-                   <Select onValueChange={field.onChange} defaultValue={field.value}>
+                   <Select onValueChange={field.onChange} defaultValue={field.value} value={field.value}>
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder="Select a role" />
@@ -156,7 +158,7 @@ export default function UserForm({ userProfile, onSuccess }: UserFormProps) {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Conference</FormLabel>
-                   <Select onValueChange={field.onChange} defaultValue={field.value}>
+                   <Select onValueChange={field.onChange} value={field.value || ''}>
                     <FormControl>
                       <SelectTrigger disabled={conferencesLoading}>
                         <SelectValue placeholder={conferencesLoading ? "Loading..." : "Assign to a conference"} />
@@ -179,7 +181,7 @@ export default function UserForm({ userProfile, onSuccess }: UserFormProps) {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Club</FormLabel>
-                   <Select onValueChange={field.onChange} defaultValue={field.value}>
+                   <Select onValueChange={field.onChange} value={field.value || ''}>
                     <FormControl>
                       <SelectTrigger disabled={clubsLoading}>
                         <SelectValue placeholder={clubsLoading ? "Loading clubs..." : "Assign to a club"} />
