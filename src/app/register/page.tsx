@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -70,7 +71,7 @@ export default function RegisterPage() {
         email: values.email,
         displayName: values.fullName,
         photoURL: user.photoURL || '',
-        appRole: 'Member', // Default role for new sign-ups
+        appRole: 'Adventurer', // Default role for new sign-ups
         createdAt: serverTimestamp(),
       };
       

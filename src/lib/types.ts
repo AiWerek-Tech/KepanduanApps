@@ -1,3 +1,4 @@
+
 import type { Timestamp } from 'firebase/firestore';
 
 export interface UserProfile {
@@ -7,7 +8,7 @@ export interface UserProfile {
     displayName?: string;
     photoURL?: string;
     clubId?: string;
-    appRole: 'System Admin' | 'Club Leader' | 'Member' | 'Contributor';
+    appRole: 'System Admin' | 'Club Leader' | 'Adventurer' | 'Pathfinder' | 'Master Guide' | 'Contributor';
     clubPositions?: string[];
     currentClass?: string;
     createdAt: Timestamp;

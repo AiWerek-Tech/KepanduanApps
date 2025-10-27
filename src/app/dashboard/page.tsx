@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -73,7 +74,7 @@ export default function DashboardPage() {
             <CardDescription>Kelas Anda</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="text-4xl font-bold">{userProfile?.appRole || 'Member'}</div>
+            <div className="text-4xl font-bold">{userProfile?.appRole || 'Adventurer'}</div>
           </CardContent>
         </Card>
       </div>
