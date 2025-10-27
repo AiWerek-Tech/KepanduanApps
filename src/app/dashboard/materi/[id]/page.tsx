@@ -10,7 +10,7 @@ import { BookOpen, Youtube, FileText, Mic } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 export default function MaterialDetailPage({ params }: { params: { id: string } }) {
-  const { data: material, loading, error } = useDoc<Material>(`materials/${params.id}`);
+  const { data: material, loading } = useDoc<Material>(`materials/${params.id}`);
 
   if (loading) {
     return (
@@ -116,21 +116,21 @@ export default function MaterialDetailPage({ params }: { params: { id: string } 
                     {material.pdfUrl && (
                         <Button asChild variant="outline" className='w-full justify-start'>
                             <a href={`https://drive.google.com/file/d/${material.pdfUrl}/view`} target="_blank" rel="noopener noreferrer">
-                                <FileText className="mr-2" /> Unduh PDF
+                                <FileText className="mr-2 h-4 w-4" /> Unduh PDF
                             </a>
                         </Button>
                     )}
                     {material.audioUrl && (
                          <Button asChild variant="outline" className='w-full justify-start'>
                             <a href={`https://drive.google.com/file/d/${material.audioUrl}/view`} target="_blank" rel="noopener noreferrer">
-                                <Mic className="mr-2" /> Dengarkan Audio
+                                <Mic className="mr-2 h-4 w-4" /> Dengarkan Audio
                             </a>
                         </Button>
                     )}
                      {material.youtubeUrl && (
                          <Button asChild variant="outline" className='w-full justify-start'>
                             <a href={material.youtubeUrl} target="_blank" rel="noopener noreferrer">
-                                <Youtube className="mr-2" /> Tonton di YouTube
+                                <Youtube className="mr-2 h-4 w-4" /> Tonton di YouTube
                             </a>
                         </Button>
                     )}
