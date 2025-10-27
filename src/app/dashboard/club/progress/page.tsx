@@ -32,14 +32,14 @@ export default function ClubProgressManagementPage() {
   const { toast } = useToast();
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   
-  const { data: clubMembers, loading: membersLoading, refetch: refetchMembers } = useCollection<UserProfile>('users', {
+  const { data: clubMembers, loading: membersLoading } = useCollection<UserProfile>('users', {
     where: directorProfile?.clubId ? ['clubId', '==', directorProfile.clubId] : undefined
   });
 
   const memberIds = useMemo(() => clubMembers?.map(m => m.id) || [], [clubMembers]);
 
   const { data: allProgress, loading: progressLoading, refetch: refetchProgress } = useCollection<UserProgress>('progress', {
-    where: ['status', '==', 'pending_review']
+    where: [['status', '==', 'pending_review']]
   });
 
   const pendingReviews = useMemo(() => {
@@ -65,7 +65,7 @@ export default function ClubProgressManagementPage() {
   const loading = membersLoading || progressLoading || materialsLoading;
 
   const handleUpdateStatus = async (progressItem: ProgressWithDetails, newStatus: 'completed' | 'needs_revision') => {
-    if (!progressItem.user?.uid || !progressItem.id) return;
+    if (!progressItem.id) return;
     setUpdatingId(progressItem.id);
     const progressRef = doc(firestore, 'progress', progressItem.id);
     
@@ -75,7 +75,7 @@ export default function ClubProgressManagementPage() {
           title: 'Sukses',
           description: `Progres untuk "${progressItem.material?.title}" telah diperbarui.`,
         });
-        refetchProgress(); // Refetch only progress to update the list
+        refetchProgress();
       })
       .catch(e => {
         const permissionError = new FirestorePermissionError({

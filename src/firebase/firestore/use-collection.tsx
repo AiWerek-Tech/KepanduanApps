@@ -78,10 +78,11 @@ export function useCollection<T>(
     }
 
     return q;
-  }, [firestore, path, optionsOrQuery, trigger]);
+  }, [firestore, path, optionsOrQuery]);
 
 
   useEffect(() => {
+    // This effect depends on `trigger` to allow manual refetching.
     if (!collectionQuery) {
       setLoading(false);
       setData([]); // Set to empty array to signify "no data" state vs "loading"
@@ -113,7 +114,8 @@ export function useCollection<T>(
     );
 
     return () => unsubscribe();
-  }, [collectionQuery]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [collectionQuery, trigger]);
 
   return { data, loading, error, refetch };
 }

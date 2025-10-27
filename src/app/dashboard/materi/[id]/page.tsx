@@ -6,9 +6,9 @@ import type { Material, UserProgress } from '@/lib/types';
 import { notFound } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { BookOpen, Youtube, FileText, Mic, CheckCircle, Clock, XCircle, AlertTriangle } from 'lucide-react';
+import { BookOpen, Youtube, FileText, Mic, CheckCircle, Clock, AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { collection, addDoc, serverTimestamp, where, query } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp, where, query, updateDoc, doc } from 'firebase/firestore';
 import { useMemo, useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { errorEmitter } from '@/firebase/error-emitter';
@@ -21,14 +21,20 @@ export default function MaterialDetailPage({ params }: { params: { id: string } 
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // This query will be re-used to fetch the progress data.
   const progressQuery = useMemo(() => {
-    if (!user || !firestore) return null;
-    return query(collection(firestore, `users/${user.uid}/progress`), where('materialId', '==', params.id));
-  }, [user, firestore, params.id]);
+    if (!user?.uid || !firestore) return null;
+    return query(
+      collection(firestore, 'progress'),
+      where('userId', '==', user.uid),
+      where('materialId', '==', params.id)
+    );
+  }, [user?.uid, firestore, params.id]);
 
-  const { data: progressData, loading: progressLoading } = useCollection<UserProgress>(
-    progressQuery ? `users/${user.uid}/progress` : '', 
-    progressQuery ? { where: ['materialId', '==', params.id] } : undefined
+  // We use the query object directly with useCollection
+  const { data: progressData, loading: progressLoading, refetch } = useCollection<UserProgress>(
+    'progress',
+    progressQuery ?? undefined
   );
   
   const userProgress = useMemo(() => (progressData && progressData.length > 0 ? progressData[0] : null), [progressData]);
@@ -41,31 +47,57 @@ export default function MaterialDetailPage({ params }: { params: { id: string } 
       return;
     }
     setIsSubmitting(true);
-    const progressCollectionRef = collection(firestore, `users/${user.uid}/progress`);
 
-    const newProgress: Omit<UserProgress, 'id'> = {
-      userId: user.uid,
-      materialId: params.id,
-      status: 'pending_review',
-      completedAt: serverTimestamp() as any,
-      clubYear: new Date().getFullYear().toString(), 
-    };
-    
-    addDoc(progressCollectionRef, newProgress)
-      .then(() => {
-        toast({ title: 'Progres Diajukan', description: `"${material?.title}" telah diajukan untuk peninjauan.` });
-      })
-      .catch(err => {
-        const permissionError = new FirestorePermissionError({
-          path: progressCollectionRef.path,
-          operation: 'create',
-          requestResourceData: newProgress,
+    // If user has a 'needs_revision' progress, update it to 'pending_review'
+    if (userProgress && userProgress.status === 'needs_revision') {
+        const progressDocRef = doc(firestore, 'progress', userProgress.id);
+        updateDoc(progressDocRef, {
+            status: 'pending_review',
+            completedAt: serverTimestamp()
+        })
+        .then(() => {
+            toast({ title: 'Progres Diajukan Kembali', description: `"${material?.title}" telah diajukan kembali untuk peninjauan.` });
+            refetch(); // Refetch to update the UI
+        })
+        .catch(err => {
+            const permissionError = new FirestorePermissionError({
+                path: progressDocRef.path,
+                operation: 'update',
+                requestResourceData: { status: 'pending_review' },
+            });
+            errorEmitter.emit('permission-error', permissionError);
+        })
+        .finally(() => {
+            setIsSubmitting(false);
         });
-        errorEmitter.emit('permission-error', permissionError);
-      })
-      .finally(() => {
-        setIsSubmitting(false);
-      });
+    } else {
+        // Otherwise, create a new progress document
+        const progressCollectionRef = collection(firestore, 'progress');
+        const newProgress: Omit<UserProgress, 'id'> = {
+        userId: user.uid,
+        materialId: params.id,
+        status: 'pending_review',
+        completedAt: serverTimestamp() as any,
+        clubYear: new Date().getFullYear().toString(), 
+        };
+        
+        addDoc(progressCollectionRef, newProgress)
+        .then(() => {
+            toast({ title: 'Progres Diajukan', description: `"${material?.title}" telah diajukan untuk peninjauan.` });
+            refetch();
+        })
+        .catch(err => {
+            const permissionError = new FirestorePermissionError({
+            path: progressCollectionRef.path,
+            operation: 'create',
+            requestResourceData: newProgress,
+            });
+            errorEmitter.emit('permission-error', permissionError);
+        })
+        .finally(() => {
+            setIsSubmitting(false);
+        });
+    }
   };
 
   if (loading) {
