@@ -23,11 +23,24 @@ interface CollectionData<T> {
   refetch: () => void;
 }
 
+// Overload for when query object is passed
+export function useCollection<T>(
+  path: string,
+  queryObj?: Query
+): CollectionData<T>;
+
+// Overload for when options object is passed
 export function useCollection<T>(
   path: string,
   options?: {
     where?: [string, WhereFilterOp, any];
   }
+): CollectionData<T>;
+
+
+export function useCollection<T>(
+  path: string,
+  optionsOrQuery?: { where?: [string, WhereFilterOp, any] } | Query
 ): CollectionData<T> {
   const firestore = useFirestore();
   const [data, setData] = useState<T[] | null>(null);
@@ -37,11 +50,23 @@ export function useCollection<T>(
 
   const refetch = useCallback(() => setTrigger(t => t + 1), []);
 
-  const whereClause = options?.where;
-
   const collectionQuery = useMemo(() => {
     if (!firestore) return null;
-    if (whereClause && !whereClause[2]) return null;
+    if (!path) return null; // Prevent running with an empty path
+
+    // If optionsOrQuery is a Query object, use it directly
+    if (optionsOrQuery && typeof (optionsOrQuery as any).firestore !== 'undefined') {
+      return optionsOrQuery as Query;
+    }
+
+    const options = optionsOrQuery as { where?: [string, WhereFilterOp, any] };
+    const whereClause = options?.where;
+
+    // If whereClause is used, ensure the value is not undefined.
+    // An undefined `where` value is a common cause of empty results.
+    if (whereClause && whereClause[2] === undefined) {
+      return null;
+    }
 
     let q: Query | CollectionReference = collection(firestore, path);
 
@@ -49,9 +74,12 @@ export function useCollection<T>(
       q = query(q, where(...whereClause));
     }
     return q;
-  }, [firestore, path, whereClause]);
+  }, [firestore, path, optionsOrQuery]);
+
 
   useEffect(() => {
+    // If the query is not ready (e.g., waiting for a user ID), 
+    // set loading to false and data to empty array to avoid showing skeleton.
     if (!collectionQuery) {
       setLoading(false);
       setData([]);
@@ -71,8 +99,9 @@ export function useCollection<T>(
         setError(null);
       },
       async (err) => {
+        const path = (collectionQuery as CollectionReference).path || 'sub-collection';
         const permissionError = new FirestorePermissionError({
-          path: (collectionQuery as CollectionReference).path,
+          path: path,
           operation: 'list',
         });
         errorEmitter.emit('permission-error', permissionError);

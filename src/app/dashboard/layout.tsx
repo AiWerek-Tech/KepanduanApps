@@ -21,7 +21,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { dashboardNavItems } from '@/lib/data';
 import { Button } from '@/components/ui/button';
-import { LogOut, Settings, Shield } from 'lucide-react';
+import { LogOut, Settings, Shield, Star } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useAuth, useUser, useDoc } from '@/firebase';
 import { signOut } from 'firebase/auth';
@@ -49,6 +49,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }
   
   const isAdmin = userProfile?.appRole === 'System Admin';
+  const isClubLeader = userProfile?.appRole === 'Club Leader';
 
   return (
     <SidebarProvider>
@@ -78,6 +79,21 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               </SidebarMenuItem>
             ))}
           </SidebarMenu>
+          {isClubLeader && (
+            <SidebarGroup>
+              <SidebarSeparator className="my-2" />
+              <SidebarGroupLabel className="flex items-center gap-2"><Star /> <span>Club Leader</span></SidebarGroupLabel>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                    <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/club/progress')}>
+                        <Link href="/dashboard/club/progress">
+                            <span>Manage Progress</span>
+                        </Link>
+                    </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroup>
+          )}
           {isAdmin && (
              <SidebarGroup>
               <SidebarSeparator className="my-2" />
