@@ -196,7 +196,7 @@ export default function MaterialDetailPage({ params }: { params: { id: string } 
 
         </div>
         
-        <div className="space-y-6">
+        <div className="lg:col-span-1 space-y-6">
             <Card>
                 <CardHeader>
                     <CardTitle>Status Progres</CardTitle>
@@ -239,7 +239,6 @@ export default function MaterialDetailPage({ params }: { params: { id: string } 
                     )}
                 </CardContent>
             </Card>
-            {/* Reflection component will go here later */}
         </div>
 
       </div>
