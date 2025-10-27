@@ -1,0 +1,210 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Represents a user's profile in the system, linked to a specific club.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "The user's unique ID from Firebase Auth."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "The user's email address."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The user's display name."
+        },
+        "photoURL": {
+          "type": "string",
+          "format": "uri",
+          "description": "URL for the user's profile picture."
+        },
+        "clubId": {
+            "type": "string",
+            "description": "The ID of the club this user belongs to."
+        },
+        "appRole": {
+          "type": "string",
+          "description": "The primary role of the user in the application, determining their base dashboard.",
+          "enum": ["System Admin", "Club Leader", "Member", "Contributor"]
+        },
+        "clubPositions": {
+            "type": "array",
+            "items": {
+                "type": "string"
+            },
+            "description": "List of positions held by the user in their club (e.g., 'Direktur', 'Pembina')."
+        },
+        "currentClass": {
+            "type": "string",
+            "description": "The user's current class level, e.g., 'Friend', 'Busy Bee', or 'CMG'."
+        },
+        "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The timestamp when the user profile was created."
+        }
+      },
+      "required": ["uid", "email", "appRole", "createdAt"]
+    },
+    "Club": {
+        "title": "Club Profile",
+        "description": "Represents a local Adventurer, Pathfinder, or Master Guide club.",
+        "type": "object",
+        "properties": {
+            "name": { "type": "string" },
+            "logoUrl": { "type": "string", "format": "uri" },
+            "church": { "type": "string", "description": "Jemaat asal klub." },
+            "district": { "type": "string", "description": "Daerah/Distrik." },
+            "conference": { "type": "string", "description": "Konferens/Uni." },
+            "history": { "type": "string" },
+            "description": { "type": "string" },
+            "contactInfo": { "type": "string" }
+        },
+        "required": ["name"]
+    },
+    "ClubYear": {
+        "title": "Club Year",
+        "description": "Defines an active service year for a club.",
+        "type": "object",
+        "properties": {
+            "year": { "type": "string", "description": "e.g., '2024-2025'" },
+            "startDate": { "type": "string", "format": "date" },
+            "endDate": { "type": "string", "format": "date" },
+            "status": { "type": "string", "enum": ["active", "archived"] }
+        },
+        "required": ["year", "status"]
+    },
+    "Material": {
+        "title": "Learning Material",
+        "description": "Represents a single piece of learning material.",
+        "type": "object",
+        "properties": {
+            "title": { "type": "string" },
+            "textContent": { "type": "string" },
+            "pdfUrl": { "type": "string", "format": "uri" },
+            "audioUrl": { "type": "string", "format": "uri" },
+            "youtubeUrl": { "type": "string", "format": "uri" },
+            "category": { "type": "string" },
+            "classLevel": {
+                "type": "string",
+                "enum": ["Little Lamb", "Early Bird", "Busy Bee", "Sunbeam", "Builder", "Helping Hands", "Friend", "Companion", "Explorer", "Ranger", "Voyager", "Guide", "Master Guide"]
+            }
+        },
+        "required": ["title"]
+    },
+    "UserProgress": {
+        "title": "User Progress",
+        "description": "Tracks a user's completion of a specific learning material.",
+        "type": "object",
+        "properties": {
+            "userId": { "type": "string" },
+            "materialId": { "type": "string" },
+            "clubYear": { "type": "string" },
+            "status": { "type": "string", "enum": ["completed", "in_progress", "pending_review"] },
+            "submissionUrl": { "type": "string", "format": "uri", "description": "Link to uploaded assignment." },
+            "mentorNotes": { "type": "string" },
+            "completedAt": { "type": "string", "format": "date-time"}
+        },
+        "required": ["userId", "materialId", "clubYear", "status"]
+    },
+    "Reflection": {
+        "title": "User Reflection",
+        "description": "A user's reflection on a learning material.",
+        "type": "object",
+        "properties": {
+            "userId": { "type": "string" },
+            "materialId": { "type": "string" },
+            "content": { "type": "string" },
+            "createdAt": { "type": "string", "format": "date-time" }
+        },
+        "required": ["userId", "materialId", "content", "createdAt"]
+    },
+    "Certificate": {
+        "title": "Digital Certificate",
+        "description": "A digital certificate of completion for a class.",
+        "type": "object",
+        "properties": {
+            "userId": { "type": "string" },
+            "classCompleted": { "type": "string" },
+            "issueDate": { "type": "string", "format": "date" },
+            "clubDirectorName": { "type": "string" },
+            "pdfUrl": { "type": "string", "format": "uri"}
+        },
+        "required": ["userId", "classCompleted", "issueDate"]
+    },
+    "Activity": {
+        "title": "Club Activity",
+        "description": "An event or activity organized by a club.",
+        "type": "object",
+        "properties": {
+            "clubId": { "type": "string" },
+            "title": { "type": "string" },
+            "description": { "type": "string" },
+            "category": { "type": "string", "enum": ["Pelatihan", "Ibadah", "Penamatan", "Kemah"] },
+            "startDate": { "type": "string", "format": "date-time" },
+            "endDate": { "type": "string", "format": "date-time" },
+            "location": { "type": "string"}
+        },
+        "required": ["clubId", "title", "startDate"]
+    },
+    "Notification": {
+        "title": "Notification",
+        "description": "A notification for a user, a club, or all users.",
+        "type": "object",
+        "properties": {
+            "title": { "type": "string" },
+            "content": { "type": "string" },
+            "userId": { "type": "string", "description": "Optional: If empty, notification is for all users." },
+            "clubId": { "type": "string", "description": "Optional: Target a specific club." },
+            "createdAt": { "type": "string", "format": "date-time" }
+        },
+        "required": ["title", "content", "createdAt"]
+    }
+  },
+  "auth": {
+    "providers": ["email"]
+  },
+  "firestore": {
+      "/users/{userId}": {
+          "schema": { "$ref": "#/entities/UserProfile" },
+          "description": "Stores public user profile information."
+      },
+      "/clubs/{clubId}": {
+          "schema": { "$ref": "#/entities/Club" },
+          "description": "Stores information for each local club."
+      },
+      "/clubs/{clubId}/years/{yearId}": {
+          "schema": { "$ref": "#/entities/ClubYear" },
+          "description": "Service years for a specific club."
+      },
+      "/clubs/{clubId}/activities/{activityId}": {
+          "schema": { "$ref": "#/entities/Activity" },
+          "description": "Activities for a specific club."
+      },
+      "/materials/{materialId}": {
+          "schema": { "$ref": "#/entities/Material" },
+          "description": "Stores all learning materials, shared across clubs."
+      },
+      "/users/{userId}/progress/{progressId}": {
+          "schema": { "$ref": "#/entities/UserProgress" },
+          "description": "Tracks a user's progress on materials for a specific year."
+      },
+      "/reflections/{reflectionId}": {
+            "schema": { "$ref": "#/entities/Reflection" },
+            "description": "Stores user reflections on materials. Can be queried by userId or materialId."
+      },
+      "/certificates/{certificateId}": {
+          "schema": { "$ref": "#/entities/Certificate" },
+          "description": "Stores generated certificates for users."
+      },
+      "/notifications/{notificationId}": {
+          "schema": { "$ref": "#/entities/Notification" },
+          "description": "Stores notifications for users or clubs."
+      }
+  }
+}
