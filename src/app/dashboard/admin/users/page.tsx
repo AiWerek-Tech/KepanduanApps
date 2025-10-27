@@ -1,0 +1,92 @@
+'use client';
+
+import { useState } from 'react';
+import { useCollection, useFirestore } from '@/firebase';
+import type { UserProfile } from '@/lib/types';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Badge } from '@/components/ui/badge';
+import { Pencil } from 'lucide-react';
+
+export default function AdminUsersPage() {
+  const { data: users, loading, error } = useCollection<UserProfile>('users');
+
+  const renderSkeletons = () => (
+    Array.from({ length: 5 }).map((_, index) => (
+      <TableRow key={index}>
+        <TableCell><Skeleton className="h-5 w-3/4" /></TableCell>
+        <TableCell><Skeleton className="h-5 w-1/2" /></TableCell>
+        <TableCell><Skeleton className="h-5 w-1/4" /></TableCell>
+        <TableCell><Skeleton className="h-5 w-1/4" /></TableCell>
+        <TableCell className="text-right"><Skeleton className="h-9 w-10 ml-auto" /></TableCell>
+      </TableRow>
+    ))
+  );
+  
+  const getBadgeVariant = (role: UserProfile['appRole']) => {
+    switch (role) {
+      case 'System Admin':
+        return 'destructive';
+      case 'Club Leader':
+        return 'default';
+      default:
+        return 'secondary';
+    }
+  };
+
+  return (
+    <div className="container py-12">
+      <div className="flex justify-between items-center mb-8">
+        <div>
+          <h1 className="text-3xl font-headline font-bold">Manage Users</h1>
+          <p className="text-muted-foreground">
+            View, assign roles, and manage all users in the system.
+          </p>
+        </div>
+        {/* User management form will go here */}
+      </div>
+
+      <div className="border rounded-lg">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Display Name</TableHead>
+              <TableHead>Email</TableHead>
+              <TableHead>App Role</TableHead>
+              <TableHead>Club ID</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {loading && renderSkeletons()}
+            {error && <TableRow><TableCell colSpan={5} className="text-center text-destructive">Failed to load users: {error.message}</TableCell></TableRow>}
+            {!loading && !users?.length && <TableRow><TableCell colSpan={5} className="text-center">No users found.</TableCell></TableRow>}
+            {users?.map((user) => (
+              <TableRow key={user.id}>
+                <TableCell className="font-medium">{user.displayName || 'N/A'}</TableCell>
+                <TableCell>{user.email}</TableCell>
+                <TableCell>
+                    <Badge variant={getBadgeVariant(user.appRole)}>{user.appRole}</Badge>
+                </TableCell>
+                <TableCell>{user.clubId || 'N/A'}</TableCell>
+                <TableCell className="text-right">
+                    <Button variant="ghost" size="icon" disabled>
+                        <Pencil className="h-4 w-4" />
+                    </Button>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+    </div>
+  );
+}

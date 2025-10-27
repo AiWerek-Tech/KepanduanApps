@@ -84,9 +84,30 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <SidebarGroupLabel className="flex items-center gap-2"><Shield /> <span>Admin</span></SidebarGroupLabel>
               <SidebarMenu>
                 <SidebarMenuItem>
-                    <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/admin')}>
+                    <SidebarMenuButton asChild isActive={pathname === '/dashboard/admin'}>
                         <Link href="/dashboard/admin">
                             <span>Admin Dashboard</span>
+                        </Link>
+                    </SidebarMenuButton>
+                </SidebarMenuItem>
+                 <SidebarMenuItem>
+                    <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/admin/materi')}>
+                        <Link href="/dashboard/admin/materi">
+                            <span>Manage Materials</span>
+                        </Link>
+                    </SidebarMenuButton>
+                </SidebarMenuItem>
+                 <SidebarMenuItem>
+                    <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/admin/users')}>
+                        <Link href="/dashboard/admin/users">
+                            <span>Manage Users</span>
+                        </Link>
+                    </SidebarMenuButton>
+                </SidebarMenuItem>
+                 <SidebarMenuItem>
+                    <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/admin/clubs')}>
+                        <Link href="/dashboard/admin/clubs">
+                            <span>Manage Clubs</span>
                         </Link>
                     </SidebarMenuButton>
                 </SidebarMenuItem>
