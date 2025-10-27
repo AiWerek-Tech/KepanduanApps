@@ -65,20 +65,23 @@ export default function RegisterPage() {
         email: values.email,
         displayName: values.fullName,
         photoURL: '',
-        role: 'Adventurer', // Default role
+        appRole: 'Member', // Default role for new sign-ups
         createdAt: serverTimestamp(),
       };
       
       const userDocRef = doc(firestore, 'users', user.uid);
       
-      setDoc(userDocRef, userProfile)
-        .catch(async (serverError) => {
+      await setDoc(userDocRef, userProfile)
+        .catch((serverError) => {
+            // This simulates a permission error for demonstration purposes if security rules were active.
             const permissionError = new FirestorePermissionError({
                 path: userDocRef.path,
                 operation: 'create',
                 requestResourceData: userProfile,
             });
             errorEmitter.emit('permission-error', permissionError);
+            // Re-throw to be caught by the outer catch block
+            throw permissionError;
         });
 
       toast({
@@ -92,6 +95,8 @@ export default function RegisterPage() {
       let description = 'Terjadi kesalahan. Silakan coba lagi.';
       if (error.code === 'auth/email-already-in-use') {
         description = 'Email ini sudah terdaftar. Silakan gunakan email lain atau masuk.';
+      } else if (error instanceof FirestorePermissionError) {
+        description = 'Gagal menyimpan profil pengguna. Anda mungkin tidak memiliki izin.';
       }
       toast({
         variant: 'destructive',
