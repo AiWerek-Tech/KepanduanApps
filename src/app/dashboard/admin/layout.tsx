@@ -16,10 +16,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const isAdmin = userProfile?.appRole === 'System Admin';
 
   useEffect(() => {
-    if (!isLoading && !isAdmin) {
+    if (!isLoading && !user) {
+      // If not loading and no user, redirect to login
+      router.push('/login');
+    } else if (!isLoading && user && !isAdmin) {
+      // If not loading, user exists, but is not an admin, redirect to dashboard
       router.push('/dashboard');
     }
-  }, [isLoading, isAdmin, router]);
+  }, [isLoading, user, isAdmin, router]);
 
   if (isLoading || !isAdmin) {
     return (
