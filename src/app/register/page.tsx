@@ -8,6 +8,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
+
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -75,9 +76,10 @@ export default function RegisterPage() {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setLoading(true);
+    let user;
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
-      const user = userCredential.user;
+      user = userCredential.user;
 
       await updateProfile(user, {
         displayName: values.fullName,
@@ -96,16 +98,7 @@ export default function RegisterPage() {
       
       const userDocRef = doc(firestore, 'users', user.uid);
       
-      await setDoc(userDocRef, userProfileData)
-        .catch((serverError) => {
-            const permissionError = new FirestorePermissionError({
-                path: userDocRef.path,
-                operation: 'create',
-                requestResourceData: userProfileData,
-            });
-            errorEmitter.emit('permission-error', permissionError);
-            throw permissionError;
-        });
+      await setDoc(userDocRef, userProfileData);
 
       toast({
         title: 'Pendaftaran Berhasil!',
@@ -115,12 +108,22 @@ export default function RegisterPage() {
 
     } catch (error: any) {
       console.error('Registration failed:', error);
+      
       let description = 'Terjadi kesalahan. Silakan coba lagi.';
       if (error.code === 'auth/email-already-in-use') {
         description = 'Email ini sudah terdaftar. Silakan gunakan email lain atau masuk.';
       } else if (error.code?.includes('blocked') || error.code === 'auth/requests-to-this-api-identitytoolkit-method-google.cloud.identitytoolkit.v1.authenticationservice.signup-are-blocked.') {
         description = 'Pendaftaran akun baru diblokir oleh konfigurasi keamanan proyek ini. Harap hubungi administrator.';
-      } else if (error instanceof FirestorePermissionError) {
+      }
+
+      // We only emit a permission error if the auth part succeeded but firestore failed.
+      if (user && error.name === 'FirebaseError' && error.code.includes('permission-denied')) {
+        const permissionError = new FirestorePermissionError({
+            path: `users/${user.uid}`,
+            operation: 'create',
+            requestResourceData: values,
+        });
+        errorEmitter.emit('permission-error', permissionError);
         description = 'Gagal menyimpan profil pengguna. Anda mungkin tidak memiliki izin.';
       }
 
