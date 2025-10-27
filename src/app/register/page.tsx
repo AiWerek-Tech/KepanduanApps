@@ -27,17 +27,29 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
-import { useAuth, useFirestore } from '@/firebase';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { useAuth, useFirestore, useCollection } from '@/firebase';
 import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
-import type { UserProfile } from '@/lib/types';
+import type { UserProfile, Club, Conference } from '@/lib/types';
+
+const appRoles: UserProfile['appRole'][] = ["Global Admin", "Conference Admin", "Club Director", "Adventurer", "Pathfinder", "Master Guide", "Contributor"];
 
 const formSchema = z.object({
   fullName: z.string().min(2, { message: 'Full name must be at least 2 characters.' }),
   email: z.string().email({ message: 'Please enter a valid email address.' }),
   password: z.string().min(6, { message: 'Password must be at least 6 characters.' }),
+  appRole: z.enum(appRoles as [string, ...string[]]),
+  conferenceId: z.string().optional(),
+  clubId: z.string().optional(),
 });
 
 export default function RegisterPage() {
@@ -47,12 +59,18 @@ export default function RegisterPage() {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
 
+  const { data: conferences, loading: conferencesLoading } = useCollection<Conference>('conferences');
+  const { data: clubs, loading: clubsLoading } = useCollection<Club>('clubs');
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       fullName: '',
       email: '',
       password: '',
+      appRole: 'Pathfinder',
+      conferenceId: '',
+      clubId: '',
     },
   });
 
@@ -62,7 +80,6 @@ export default function RegisterPage() {
       const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
       const user = userCredential.user;
 
-      // Update Firebase Auth profile
       await updateProfile(user, {
         displayName: values.fullName,
       });
@@ -72,13 +89,15 @@ export default function RegisterPage() {
         email: values.email,
         displayName: values.fullName,
         photoURL: user.photoURL || '',
-        appRole: 'Global Admin', // Set default role to Global Admin for initial setup
+        appRole: values.appRole,
+        conferenceId: values.conferenceId || undefined,
+        clubId: values.clubId || undefined,
         createdAt: serverTimestamp() as any,
       };
       
       const userDocRef = doc(firestore, 'users', user.uid);
       
-      setDoc(userDocRef, userProfile)
+      await setDoc(userDocRef, userProfile)
         .catch((serverError) => {
             const permissionError = new FirestorePermissionError({
                 path: userDocRef.path,
@@ -115,11 +134,11 @@ export default function RegisterPage() {
 
   return (
     <div className="flex items-center justify-center min-h-[calc(100vh-10rem)] py-12">
-      <Card className="w-full max-w-sm">
+      <Card className="w-full max-w-md">
         <CardHeader>
-          <CardTitle className="text-2xl font-headline">Daftar</CardTitle>
+          <CardTitle className="text-2xl font-headline">Buat Akun Uji Coba</CardTitle>
           <CardDescription>
-            Buat akun baru untuk memulai petualangan Anda.
+            Pilih peran untuk menguji fungsionalitas yang berbeda.
           </CardDescription>
         </CardHeader>
         <Form {...form}>
@@ -160,6 +179,74 @@ export default function RegisterPage() {
                     <FormControl>
                       <Input type="password" {...field} disabled={loading} />
                     </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+               <FormField
+                control={form.control}
+                name="appRole"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Peran (Untuk Testing)</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value} disabled={loading}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Pilih sebuah peran" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {appRoles.map(role => (
+                            <SelectItem key={role} value={role}>{role}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+               <FormField
+                control={form.control}
+                name="conferenceId"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Afiliasi Konferens (Opsional)</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value || ''} disabled={conferencesLoading || loading}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder={conferencesLoading ? "Memuat..." : "Pilih konferens"} />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="">Tidak ada</SelectItem>
+                        {conferences?.map(conf => (
+                            <SelectItem key={conf.id} value={conf.id}>{conf.name}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="clubId"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Afiliasi Klub (Opsional)</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value || ''} disabled={clubsLoading || loading}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder={clubsLoading ? "Memuat..." : "Pilih klub"} />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="">Tidak ada</SelectItem>
+                        {clubs?.map(club => (
+                            <SelectItem key={club.id} value={club.id}>{club.name}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                     <FormMessage />
                   </FormItem>
                 )}
