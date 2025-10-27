@@ -18,13 +18,11 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { dashboardNavItems } from '@/lib/data';
 import { Button } from '@/components/ui/button';
-import { LogOut, Settings, TestTube } from 'lucide-react';
+import { LogOut, Settings } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const mainNavItems = dashboardNavItems.filter(item => item.label !== 'Tes AI');
-  const testNavItem = dashboardNavItems.find(item => item.label === 'Tes AI');
 
   return (
     <SidebarProvider>
@@ -39,7 +37,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </SidebarHeader>
         <SidebarContent>
           <SidebarMenu>
-            {mainNavItems.map((item) => (
+            {dashboardNavItems.map((item) => (
               <SidebarMenuItem key={item.label}>
                 <SidebarMenuButton
                   asChild
@@ -57,22 +55,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </SidebarContent>
         <SidebarContent className="!flex-grow-0">
           <SidebarSeparator />
-            <SidebarMenu>
-                {testNavItem && (
-                    <SidebarMenuItem>
-                        <SidebarMenuButton
-                            asChild
-                            isActive={pathname === testNavItem.href}
-                            tooltip={testNavItem.label}
-                        >
-                            <Link href={testNavItem.href}>
-                                <testNavItem.icon />
-                                <span>{testNavItem.label}</span>
-                            </Link>
-                        </SidebarMenuButton>
-                    </SidebarMenuItem>
-                )}
-            </SidebarMenu>
+          <SidebarMenu>
+            {/* Additional items can go here if needed */}
+          </SidebarMenu>
         </SidebarContent>
       </Sidebar>
       <SidebarInset>
