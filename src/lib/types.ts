@@ -1,4 +1,5 @@
 
+
 import type { Timestamp } from 'firebase/firestore';
 
 export interface UserProfile {
@@ -35,6 +36,8 @@ export interface Material {
     youtubeUrl?: string;
     category?: string;
     classLevel?: 'Little Lamb' | 'Early Bird' | 'Busy Bee' | 'Sunbeam' | 'Builder' | 'Helping Hands' | 'Friend' | 'Companion' | 'Explorer' | 'Ranger' | 'Voyager' | 'Guide' | 'Master Guide';
+    createdAt?: Timestamp;
+    updatedAt?: Timestamp;
 }
 
 export interface Reflection {

@@ -1,11 +1,5 @@
+
 import {
-  Shield,
-  Compass,
-  BookUser,
-  UserCheck,
-  BarChart3,
-  WifiOff,
-  Sparkles,
   Home,
   BookOpen,
   Music,
@@ -14,6 +8,7 @@ import {
   Award,
   Bell,
   MessageSquare,
+  Shield,
 } from 'lucide-react';
 import type { RecommendContentInput } from '@/ai/flows/content-recommendation';
 
@@ -40,24 +35,24 @@ export const classes = [
 
 export const features = [
   {
-    icon: UserCheck,
-    title: 'Konten Berbasis Peran',
-    description: 'Materi yang disesuaikan untuk Adventurer, Pathfinder, dan Master Guide.',
+    icon: Shield,
+    title: 'Manajemen Klub',
+    description: 'Kelola anggota, kelas, dan tahun pelayanan di satu tempat.',
   },
   {
-    icon: BarChart3,
+    icon: BookOpen,
+    title: 'Kurikulum Digital',
+    description: 'Akses materi Adventurer, Pathfinder, dan Master Guide secara online.',
+  },
+  {
+    icon: Award,
     title: 'Pelacakan Kemajuan',
-    description: 'Pantau kemajuan Anda melalui modul dan persyaratan.',
-  },
-  {
-    icon: WifiOff,
-    title: 'Mode Offline',
-    description: 'Akses materi yang telah diunduh bahkan tanpa koneksi internet.',
+    description: 'Pantau kemajuan kelas dan lihat riwayat pencapaian anggota.',
   },
   {
     icon: Sparkles,
     title: 'Rekomendasi AI',
-    description: 'Dapatkan saran pembelajaran yang dipersonalisasi berdasarkan minat Anda.',
+    description: 'Dapatkan saran pembelajaran yang dipersonalisasi dari AI.',
   },
 ];
 

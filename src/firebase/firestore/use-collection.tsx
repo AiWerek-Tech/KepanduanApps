@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -10,7 +11,7 @@ import {
   type Query,
   type WhereFilterOp,
 } from 'firebase/firestore';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useCallback } from 'react';
 import { useFirestore } from '../provider';
 import { errorEmitter } from '../error-emitter';
 import { FirestorePermissionError } from '../errors';
@@ -19,6 +20,7 @@ interface CollectionData<T> {
   data: T[] | null;
   loading: boolean;
   error: Error | null;
+  refetch: () => void;
 }
 
 export function useCollection<T>(
@@ -31,12 +33,14 @@ export function useCollection<T>(
   const [data, setData] = useState<T[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
+  const [trigger, setTrigger] = useState(0);
+
+  const refetch = useCallback(() => setTrigger(t => t + 1), []);
 
   const whereClause = options?.where;
 
   const collectionQuery = useMemo(() => {
     if (!firestore) return null;
-    // If whereClause is defined but the value is falsy (e.g., empty string), don't create the query yet.
     if (whereClause && !whereClause[2]) return null;
 
     let q: Query | CollectionReference = collection(firestore, path);
@@ -48,11 +52,9 @@ export function useCollection<T>(
   }, [firestore, path, whereClause]);
 
   useEffect(() => {
-    // If the query couldn't be constructed (e.g., missing user ID),
-    // set loading to false and don't proceed.
     if (!collectionQuery) {
       setLoading(false);
-      setData([]); // Set data to empty array to avoid null state
+      setData([]);
       return;
     }
 
@@ -66,6 +68,7 @@ export function useCollection<T>(
         );
         setData(docs);
         setLoading(false);
+        setError(null);
       },
       async (err) => {
         const permissionError = new FirestorePermissionError({
@@ -79,7 +82,7 @@ export function useCollection<T>(
     );
 
     return () => unsubscribe();
-  }, [collectionQuery]);
+  }, [collectionQuery, trigger]);
 
-  return { data, loading, error };
+  return { data, loading, error, refetch };
 }

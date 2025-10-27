@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -14,20 +15,24 @@ import {
   SidebarInset,
   SidebarTrigger,
   SidebarSeparator,
+  SidebarGroup,
+  SidebarGroupLabel,
 } from '@/components/ui/sidebar';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { dashboardNavItems } from '@/lib/data';
 import { Button } from '@/components/ui/button';
-import { LogOut, Settings } from 'lucide-react';
+import { LogOut, Settings, Shield } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { useAuth, useUser } from '@/firebase';
+import { useAuth, useUser, useDoc } from '@/firebase';
 import { signOut } from 'firebase/auth';
+import type { UserProfile } from '@/lib/types';
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const auth = useAuth();
   const { user } = useUser();
+  const { data: userProfile } = useDoc<UserProfile>(user ? `users/${user.uid}` : '');
 
   const handleLogout = async () => {
     try {
@@ -42,6 +47,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     if (!name) return 'U';
     return name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
   }
+  
+  const isAdmin = userProfile?.appRole === 'System Admin';
 
   return (
     <SidebarProvider>
@@ -71,6 +78,21 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               </SidebarMenuItem>
             ))}
           </SidebarMenu>
+          {isAdmin && (
+             <SidebarGroup>
+              <SidebarSeparator className="my-2" />
+              <SidebarGroupLabel className="flex items-center gap-2"><Shield /> <span>Admin</span></SidebarGroupLabel>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                    <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/admin')}>
+                        <Link href="/dashboard/admin/materi">
+                            <span>Manage Materials</span>
+                        </Link>
+                    </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroup>
+          )}
         </SidebarContent>
         <SidebarContent className="!flex-grow-0">
           <SidebarSeparator />
@@ -87,13 +109,13 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="icon" className="overflow-hidden rounded-full">
                   <Avatar>
-                    <AvatarImage src={user?.photoURL || ''} alt="User Avatar" />
-                    <AvatarFallback>{getInitials(user?.displayName)}</AvatarFallback>
+                    <AvatarImage src={userProfile?.photoURL || user?.photoURL || ''} alt="User Avatar" />
+                    <AvatarFallback>{getInitials(userProfile?.displayName || user?.displayName)}</AvatarFallback>
                   </Avatar>
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuLabel>{user?.displayName || 'My Account'}</DropdownMenuLabel>
+                <DropdownMenuLabel>{userProfile?.displayName || user?.displayName || 'My Account'}</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem><Settings className="mr-2 h-4 w-4" />Settings</DropdownMenuItem>
                 <DropdownMenuSeparator />
