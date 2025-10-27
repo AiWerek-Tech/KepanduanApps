@@ -102,8 +102,8 @@
         "properties": {
             "title": { "type": "string" },
             "textContent": { "type": "string" },
-            "pdfUrl": { "type": "string", "format": "uri" },
-            "audioUrl": { "type": "string", "format": "uri" },
+            "pdfUrl": { "type": "string" },
+            "audioUrl": { "type": "string" },
             "youtubeUrl": { "type": "string", "format": "uri" },
             "category": { "type": "string" },
             "classLevel": {
@@ -224,6 +224,10 @@
       "/honors/{honorId}": {
           "schema": { "$ref": "#/entities/Honor" },
           "description": "Stores all available honors/awards."
+      },
+      "/progress/{progressId}": {
+          "schema": { "$ref": "#/entities/UserProgress" },
+          "description": "DEPRECATED. Use sub-collection instead. Tracks a user's progress on materials for a specific year."
       },
       "/users/{userId}/progress/{progressId}": {
           "schema": { "$ref": "#/entities/UserProgress" },

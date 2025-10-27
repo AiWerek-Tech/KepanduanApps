@@ -65,7 +65,7 @@ export default function MaterialForm({ material, onSuccess }: MaterialFormProps)
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: material || {
+    defaultValues: {
       title: '',
       textContent: '',
       pdfUrl: '',
@@ -77,10 +77,22 @@ export default function MaterialForm({ material, onSuccess }: MaterialFormProps)
   });
 
   useEffect(() => {
-    if (material) {
-        form.reset(material);
+    if (open) {
+      if (material) {
+          form.reset(material);
+      } else {
+          form.reset({
+              title: '',
+              textContent: '',
+              pdfUrl: '',
+              audioUrl: '',
+              youtubeUrl: '',
+              category: '',
+              classLevel: undefined,
+          });
+      }
     }
-  }, [material, form]);
+  }, [material, form, open]);
 
 
   async function onSubmit(values: z.infer<typeof formSchema>) {

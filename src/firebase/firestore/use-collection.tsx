@@ -33,14 +33,14 @@ export function useCollection<T>(
 export function useCollection<T>(
   path: string,
   options?: {
-    where?: [string, WhereFilterOp, any];
+    where?: [string, WhereFilterOp, any] | [string, WhereFilterOp, any][];
   }
 ): CollectionData<T>;
 
 
 export function useCollection<T>(
   path: string,
-  optionsOrQuery?: { where?: [string, WhereFilterOp, any] } | Query
+  optionsOrQuery?: { where?: [string, WhereFilterOp, any] | [string, WhereFilterOp, any][] } | Query
 ): CollectionData<T> {
   const firestore = useFirestore();
   const [data, setData] = useState<T[] | null>(null);
@@ -51,38 +51,40 @@ export function useCollection<T>(
   const refetch = useCallback(() => setTrigger(t => t + 1), []);
 
   const collectionQuery = useMemo(() => {
-    if (!firestore) return null;
-    if (!path) return null; // Prevent running with an empty path
+    if (!firestore || !path) return null;
 
-    // If optionsOrQuery is a Query object, use it directly
     if (optionsOrQuery && typeof (optionsOrQuery as any).firestore !== 'undefined') {
       return optionsOrQuery as Query;
     }
-
-    const options = optionsOrQuery as { where?: [string, WhereFilterOp, any] };
-    const whereClause = options?.where;
-
-    // If whereClause is used, ensure the value is not undefined.
-    // An undefined `where` value is a common cause of empty results.
-    if (whereClause && whereClause[2] === undefined) {
-      return null;
-    }
-
+    
+    const options = optionsOrQuery as { where?: [string, WhereFilterOp, any] | [string, WhereFilterOp, any][] };
     let q: Query | CollectionReference = collection(firestore, path);
 
-    if (whereClause) {
-      q = query(q, where(...whereClause));
+    if (options?.where) {
+        if (Array.isArray(options.where[0])) {
+             const whereClauses = options.where as [string, WhereFilterOp, any][];
+             const validClauses = whereClauses.filter(clause => clause[2] !== undefined);
+             if (validClauses.length < whereClauses.length) {
+                 return null; // A dependency for a query is not ready
+             }
+             q = query(q, ...validClauses.map(c => where(...c)));
+        } else {
+            const whereClause = options.where as [string, WhereFilterOp, any];
+            if (whereClause[2] === undefined) {
+                return null;
+            }
+            q = query(q, where(...whereClause));
+        }
     }
+
     return q;
-  }, [firestore, path, optionsOrQuery]);
+  }, [firestore, path, optionsOrQuery, trigger]);
 
 
   useEffect(() => {
-    // If the query is not ready (e.g., waiting for a user ID), 
-    // set loading to false and data to empty array to avoid showing skeleton.
     if (!collectionQuery) {
       setLoading(false);
-      setData([]);
+      setData([]); // Set to empty array to signify "no data" state vs "loading"
       return;
     }
 
@@ -111,7 +113,7 @@ export function useCollection<T>(
     );
 
     return () => unsubscribe();
-  }, [collectionQuery, trigger]);
+  }, [collectionQuery]);
 
   return { data, loading, error, refetch };
 }

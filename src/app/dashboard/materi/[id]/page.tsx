@@ -6,7 +6,7 @@ import type { Material, UserProgress } from '@/lib/types';
 import { notFound } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { BookOpen, Youtube, FileText, Mic, CheckCircle, Clock } from 'lucide-react';
+import { BookOpen, Youtube, FileText, Mic, CheckCircle, Clock, XCircle, AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { collection, addDoc, serverTimestamp, where, query } from 'firebase/firestore';
 import { useMemo, useState } from 'react';
@@ -21,7 +21,6 @@ export default function MaterialDetailPage({ params }: { params: { id: string } 
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Fetch progress for this specific material for the current user
   const progressQuery = useMemo(() => {
     if (!user || !firestore) return null;
     return query(collection(firestore, `users/${user.uid}/progress`), where('materialId', '==', params.id));
@@ -33,7 +32,6 @@ export default function MaterialDetailPage({ params }: { params: { id: string } 
   );
   
   const userProgress = useMemo(() => (progressData && progressData.length > 0 ? progressData[0] : null), [progressData]);
-
 
   const loading = materialLoading || userLoading || progressLoading;
 
@@ -49,8 +47,8 @@ export default function MaterialDetailPage({ params }: { params: { id: string } 
       userId: user.uid,
       materialId: params.id,
       status: 'pending_review',
-      completedAt: serverTimestamp() as any, // This will be set by the server
-      clubYear: new Date().getFullYear().toString(), // Placeholder for club year
+      completedAt: serverTimestamp() as any,
+      clubYear: new Date().getFullYear().toString(), 
     };
     
     addDoc(progressCollectionRef, newProgress)
@@ -113,29 +111,38 @@ export default function MaterialDetailPage({ params }: { params: { id: string } 
 
   const youtubeEmbedUrl = material.youtubeUrl ? getYoutubeEmbedUrl(material.youtubeUrl) : null;
   const googleDrivePdfEmbedUrl = material.pdfUrl ? `https://drive.google.com/file/d/${material.pdfUrl}/preview` : null;
+  const googleDriveAudioStreamUrl = material.audioUrl ? `https://docs.google.com/uc?export=download&id=${material.audioUrl}` : null;
+
 
   const renderActionButton = () => {
     if (userProgress) {
-        if (userProgress.status === 'completed') {
-            return (
-                <Button disabled className='w-full bg-green-600 hover:bg-green-600'>
-                    <CheckCircle className="mr-2 h-4 w-4" />
-                    Selesai
-                </Button>
-            );
-        }
-        if (userProgress.status === 'pending_review') {
-             return (
-                <Button disabled className='w-full'>
-                    <Clock className="mr-2 h-4 w-4" />
-                    Menunggu Peninjauan
-                </Button>
-            );
+        switch (userProgress.status) {
+            case 'completed':
+                return (
+                    <Button disabled className='w-full bg-green-600 hover:bg-green-600'>
+                        <CheckCircle className="mr-2 h-4 w-4" />
+                        Selesai
+                    </Button>
+                );
+            case 'pending_review':
+                 return (
+                    <Button disabled className='w-full'>
+                        <Clock className="mr-2 h-4 w-4" />
+                        Menunggu Peninjauan
+                    </Button>
+                );
+            case 'needs_revision':
+                return (
+                    <Button onClick={handleSubmitProgress} disabled={isSubmitting || !user} className='w-full' variant='destructive'>
+                        <AlertTriangle className="mr-2 h-4 w-4" />
+                        Perlu Revisi, Ajukan Kembali
+                    </Button>
+                );
         }
     }
     return (
         <Button onClick={handleSubmitProgress} disabled={isSubmitting || !user} className='w-full'>
-            {isSubmitting ? 'Mengajukan...' : 'Ajukan untuk Peninjauan'}
+            {isSubmitting ? 'Mengajukan...' : 'Tandai Selesai & Ajukan Peninjauan'}
         </Button>
     );
   };
@@ -180,6 +187,20 @@ export default function MaterialDetailPage({ params }: { params: { id: string } 
               </CardContent>
             </Card>
           )}
+
+           {googleDriveAudioStreamUrl && (
+            <Card>
+              <CardHeader>
+                <CardTitle className='flex items-center gap-2'><Mic /> Materi Audio</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <audio controls className="w-full">
+                  <source src={googleDriveAudioStreamUrl} type="audio/mpeg" />
+                  Browser Anda tidak mendukung elemen audio.
+                </audio>
+              </CardContent>
+            </Card>
+          )}
           
           {googleDrivePdfEmbedUrl && (
             <Card>
@@ -209,7 +230,7 @@ export default function MaterialDetailPage({ params }: { params: { id: string } 
 
             <Card>
                 <CardHeader>
-                    <CardTitle>Sumber Daya</CardTitle>
+                    <CardTitle>Sumber Daya Tambahan</CardTitle>
                     <CardDescription>File dan tautan pendukung.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-3">
@@ -222,8 +243,8 @@ export default function MaterialDetailPage({ params }: { params: { id: string } 
                     )}
                     {material.audioUrl && (
                          <Button asChild variant="outline" className='w-full justify-start'>
-                            <a href={`https://drive.google.com/file/d/${material.audioUrl}/view`} target="_blank" rel="noopener noreferrer">
-                                <Mic className="mr-2 h-4 w-4" /> Dengarkan Audio
+                            <a href={`https://docs.google.com/uc?export=download&id=${material.audioUrl}`} target="_blank" rel="noopener noreferrer">
+                                <Mic className="mr-2 h-4 w-4" /> Unduh Audio
                             </a>
                         </Button>
                     )}

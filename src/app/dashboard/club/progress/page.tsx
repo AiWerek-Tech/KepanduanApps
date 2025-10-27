@@ -27,19 +27,18 @@ type ProgressWithDetails = UserProgress & {
 
 export default function ClubProgressManagementPage() {
   const { user } = useUser();
-  const { data: leaderProfile } = useDoc<UserProfile>(user ? `users/${user.uid}` : '');
+  const { data: directorProfile } = useDoc<UserProfile>(user ? `users/${user.uid}` : '');
   const firestore = useFirestore();
   const { toast } = useToast();
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   
-  // 1. Get all users in the same club as the leader
-  const { data: clubMembers, loading: membersLoading, refetch: refetchAll } = useCollection<UserProfile>('users', {
-    where: leaderProfile?.clubId ? ['clubId', '==', leaderProfile.clubId] : undefined
+  const { data: clubMembers, loading: membersLoading, refetch: refetchMembers } = useCollection<UserProfile>('users', {
+    where: directorProfile?.clubId ? ['clubId', '==', directorProfile.clubId] : undefined
   });
 
-  // 2. For each member, get their progress items that are pending review
   const memberIds = useMemo(() => clubMembers?.map(m => m.id) || [], [clubMembers]);
-  const { data: allProgress, loading: progressLoading } = useCollection<UserProgress>('progress', {
+
+  const { data: allProgress, loading: progressLoading, refetch: refetchProgress } = useCollection<UserProgress>('progress', {
     where: ['status', '==', 'pending_review']
   });
 
@@ -53,7 +52,6 @@ export default function ClubProgressManagementPage() {
         });
   }, [allProgress, memberIds, clubMembers]);
 
-  // For simplicity, we fetch all materials. In a production app, you might fetch them on demand.
   const { data: materials, loading: materialsLoading } = useCollection<Material>('materials');
 
   const detailedPendingReviews: ProgressWithDetails[] = useMemo(() => {
@@ -66,35 +64,36 @@ export default function ClubProgressManagementPage() {
   
   const loading = membersLoading || progressLoading || materialsLoading;
 
-  const handleUpdateStatus = async (progressItem: UserProgress, newStatus: 'completed' | 'needs_revision') => {
-    if (!progressItem.user?.uid) return;
+  const handleUpdateStatus = async (progressItem: ProgressWithDetails, newStatus: 'completed' | 'needs_revision') => {
+    if (!progressItem.user?.uid || !progressItem.id) return;
     setUpdatingId(progressItem.id);
-    const progressRef = doc(firestore, `users/${progressItem.user.uid}/progress`, progressItem.id);
+    const progressRef = doc(firestore, 'progress', progressItem.id);
     
-    try {
-      await updateDoc(progressRef, { status: newStatus });
-      toast({
-        title: 'Sukses',
-        description: `Progres untuk "${progressItem.material?.title}" telah diperbarui.`,
+    updateDoc(progressRef, { status: newStatus })
+      .then(() => {
+        toast({
+          title: 'Sukses',
+          description: `Progres untuk "${progressItem.material?.title}" telah diperbarui.`,
+        });
+        refetchProgress(); // Refetch only progress to update the list
+      })
+      .catch(e => {
+        const permissionError = new FirestorePermissionError({
+          path: progressRef.path,
+          operation: 'update',
+          requestResourceData: { status: newStatus },
+        });
+        errorEmitter.emit('permission-error', permissionError);
+        toast({
+          variant: 'destructive',
+          title: 'Operasi Gagal',
+          description: 'Anda tidak memiliki izin untuk melakukan tindakan ini.',
+        });
+      })
+      .finally(() => {
+        setUpdatingId(null);
       });
-      refetchAll(); // Refetch all data to update the list
-    } catch (e: any) {
-      const permissionError = new FirestorePermissionError({
-        path: progressRef.path,
-        operation: 'update',
-        requestResourceData: { status: newStatus },
-      });
-      errorEmitter.emit('permission-error', permissionError);
-      toast({
-        variant: 'destructive',
-        title: 'Operasi Gagal',
-        description: 'Anda tidak memiliki izin untuk melakukan tindakan ini.',
-      });
-    } finally {
-      setUpdatingId(null);
-    }
   };
-
 
   const renderSkeletons = () =>
     Array.from({ length: 3 }).map((_, index) => (
@@ -145,6 +144,7 @@ export default function ClubProgressManagementPage() {
                     size="icon" 
                     disabled={updatingId === item.id}
                     onClick={() => handleUpdateStatus(item, 'completed')}
+                    title="Approve"
                   >
                     <Check className="h-4 w-4 text-green-600" />
                   </Button>
@@ -153,6 +153,7 @@ export default function ClubProgressManagementPage() {
                     size="icon" 
                     disabled={updatingId === item.id}
                     onClick={() => handleUpdateStatus(item, 'needs_revision')}
+                    title="Needs Revision"
                   >
                     <X className="h-4 w-4 text-destructive" />
                   </Button>
