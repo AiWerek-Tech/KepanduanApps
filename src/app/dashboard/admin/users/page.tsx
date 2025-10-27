@@ -34,12 +34,14 @@ export default function AdminUsersPage() {
   
   const getBadgeVariant = (role: UserProfile['appRole']) => {
     switch (role) {
-      case 'System Admin':
+      case 'Global Admin':
         return 'destructive';
-      case 'Club Leader':
+      case 'Conference Admin':
         return 'default';
-      default:
+      case 'Club Director':
         return 'secondary';
+      default:
+        return 'outline';
     }
   };
 

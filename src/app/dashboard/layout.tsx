@@ -48,8 +48,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     return name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
   }
   
-  const isAdmin = userProfile?.appRole === 'System Admin';
-  const isClubLeader = userProfile?.appRole === 'Club Leader';
+  const isGlobalAdmin = userProfile?.appRole === 'Global Admin';
+  const isClubDirector = userProfile?.appRole === 'Club Director';
 
   return (
     <SidebarProvider>
@@ -79,10 +79,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               </SidebarMenuItem>
             ))}
           </SidebarMenu>
-          {isClubLeader && (
+          {isClubDirector && (
             <SidebarGroup>
               <SidebarSeparator className="my-2" />
-              <SidebarGroupLabel className="flex items-center gap-2"><Star /> <span>Club Leader</span></SidebarGroupLabel>
+              <SidebarGroupLabel className="flex items-center gap-2"><Star /> <span>Club Director</span></SidebarGroupLabel>
               <SidebarMenu>
                 <SidebarMenuItem>
                     <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/club/progress')}>
@@ -94,7 +94,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               </SidebarMenu>
             </SidebarGroup>
           )}
-          {isAdmin && (
+          {isGlobalAdmin && (
              <SidebarGroup>
               <SidebarSeparator className="my-2" />
               <SidebarGroupLabel className="flex items-center gap-2"><Shield /> <span>Admin</span></SidebarGroupLabel>

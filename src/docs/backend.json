@@ -31,7 +31,7 @@
         "appRole": {
           "type": "string",
           "description": "The primary role of the user in the application, determining their base dashboard.",
-          "enum": ["System Admin", "Club Leader", "Adventurer", "Pathfinder", "Master Guide", "Contributor"]
+          "enum": ["Global Admin", "Conference Admin", "Club Director", "Adventurer", "Pathfinder", "Master Guide", "Contributor"]
         },
         "clubPositions": {
             "type": "array",

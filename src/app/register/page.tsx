@@ -72,7 +72,7 @@ export default function RegisterPage() {
         email: values.email,
         displayName: values.fullName,
         photoURL: user.photoURL || '',
-        appRole: 'System Admin', // Set default role to System Admin for initial setup
+        appRole: 'Global Admin', // Set default role to Global Admin for initial setup
         createdAt: serverTimestamp() as any,
       };
       

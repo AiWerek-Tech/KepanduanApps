@@ -37,7 +37,7 @@ import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 import { Pencil } from 'lucide-react';
 
-const appRoles: UserProfile['appRole'][] = ["System Admin", "Club Leader", "Adventurer", "Pathfinder", "Master Guide", "Contributor"];
+const appRoles: UserProfile['appRole'][] = ["Global Admin", "Conference Admin", "Club Director", "Adventurer", "Pathfinder", "Master Guide", "Contributor"];
 
 const formSchema = z.object({
   appRole: z.enum(appRoles as [string, ...string[]]),
@@ -70,7 +70,7 @@ export default function UserForm({ userProfile, onSuccess }: UserFormProps) {
       appRole: userProfile.appRole || 'Adventurer',
       clubId: userProfile.clubId || '',
     });
-  }, [userProfile, form]);
+  }, [userProfile, form, open]);
 
 
   async function onSubmit(values: z.infer<typeof formSchema>) {

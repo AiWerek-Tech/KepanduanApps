@@ -13,19 +13,19 @@ export default function ClubLayout({ children }: { children: React.ReactNode }) 
   const router = useRouter();
 
   const isLoading = userLoading || profileLoading;
-  const isClubLeader = userProfile?.appRole === 'Club Leader';
+  const isClubDirector = userProfile?.appRole === 'Club Director';
 
   useEffect(() => {
     if (!isLoading && !user) {
       // If not loading and no user, redirect to login
       router.push('/login');
-    } else if (!isLoading && user && !isClubLeader) {
-      // If not loading, user exists, but is not a club leader, redirect to dashboard
+    } else if (!isLoading && user && !isClubDirector) {
+      // If not loading, user exists, but is not a club director, redirect to dashboard
       router.push('/dashboard');
     }
-  }, [isLoading, user, isClubLeader, router]);
+  }, [isLoading, user, isClubDirector, router]);
 
-  if (isLoading || !isClubLeader) {
+  if (isLoading || !isClubDirector) {
     return (
         <div className="container py-12">
             <div className="space-y-4">

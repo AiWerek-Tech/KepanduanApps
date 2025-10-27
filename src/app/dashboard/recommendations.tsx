@@ -49,7 +49,9 @@ export default function Recommendations() {
 
       // Ensure user role is one of the allowed enum values for the AI flow
       const validRoles = ['Adventurer', 'Pathfinder', 'Master Guide'];
-      const userRole = validRoles.includes(userProfile.appRole) ? userProfile.appRole as 'Adventurer' | 'Pathfinder' | 'Master Guide' : 'Adventurer';
+      const userRoleForAI = (userProfile.appRole && validRoles.includes(userProfile.appRole)) 
+        ? userProfile.appRole as 'Adventurer' | 'Pathfinder' | 'Master Guide' 
+        : 'Adventurer';
 
       const input: RecommendContentInput = {
         userProfile: {
@@ -57,7 +59,7 @@ export default function Recommendations() {
           // Placeholder for interests and progress, as these are not yet in the user profile
           interests: ['Nature Study', 'Spiritual Discovery', 'Outdoor Living'],
           progress: { 'module-id': 50 },
-          role: userRole,
+          role: userRoleForAI,
         },
         availableContent: materials.map(m => ({
           moduleId: m.id,

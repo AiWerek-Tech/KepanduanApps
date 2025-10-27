@@ -13,19 +13,19 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const router = useRouter();
 
   const isLoading = userLoading || profileLoading;
-  const isAdmin = userProfile?.appRole === 'System Admin';
+  const isGlobalAdmin = userProfile?.appRole === 'Global Admin';
 
   useEffect(() => {
     if (!isLoading && !user) {
       // If not loading and no user, redirect to login
       router.push('/login');
-    } else if (!isLoading && user && !isAdmin) {
+    } else if (!isLoading && user && !isGlobalAdmin) {
       // If not loading, user exists, but is not an admin, redirect to dashboard
       router.push('/dashboard');
     }
-  }, [isLoading, user, isAdmin, router]);
+  }, [isLoading, user, isGlobalAdmin, router]);
 
-  if (isLoading || !isAdmin) {
+  if (isLoading || !isGlobalAdmin) {
     return (
         <div className="container py-12">
             <div className="space-y-4">
