@@ -6,9 +6,9 @@ import type { Material, UserProgress } from '@/lib/types';
 import { notFound } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { BookOpen, Youtube, FileText, Mic, CheckCircle } from 'lucide-react';
+import { BookOpen, Youtube, FileText, Mic, CheckCircle, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { collection, addDoc, serverTimestamp, where } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp, where, query } from 'firebase/firestore';
 import { useMemo, useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { errorEmitter } from '@/firebase/error-emitter';
@@ -22,18 +22,22 @@ export default function MaterialDetailPage({ params }: { params: { id: string } 
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Fetch progress for this specific material for the current user
-  const { data: progressData, loading: progressLoading } = useCollection<UserProgress>(
-    user ? `users/${user.uid}/progress` : '',
-    {
-      where: ['materialId', '==', params.id],
-    }
-  );
+  const progressQuery = useMemo(() => {
+    if (!user || !firestore) return null;
+    return query(collection(firestore, `users/${user.uid}/progress`), where('materialId', '==', params.id));
+  }, [user, firestore, params.id]);
 
-  const isCompleted = useMemo(() => progressData && progressData.length > 0, [progressData]);
+  const { data: progressData, loading: progressLoading } = useCollection<UserProgress>(
+    progressQuery ? `users/${user.uid}/progress` : '', 
+    progressQuery ? { where: ['materialId', '==', params.id] } : undefined
+  );
+  
+  const userProgress = useMemo(() => (progressData && progressData.length > 0 ? progressData[0] : null), [progressData]);
+
 
   const loading = materialLoading || userLoading || progressLoading;
 
-  const handleComplete = async () => {
+  const handleSubmitProgress = async () => {
     if (!user || !firestore) {
       toast({ variant: 'destructive', title: 'Error', description: 'You must be logged in.' });
       return;
@@ -44,14 +48,14 @@ export default function MaterialDetailPage({ params }: { params: { id: string } 
     const newProgress: Omit<UserProgress, 'id'> = {
       userId: user.uid,
       materialId: params.id,
-      status: 'completed',
-      completedAt: serverTimestamp() as any,
+      status: 'pending_review',
+      completedAt: serverTimestamp() as any, // This will be set by the server
       clubYear: new Date().getFullYear().toString(), // Placeholder for club year
     };
     
     addDoc(progressCollectionRef, newProgress)
       .then(() => {
-        toast({ title: 'Progres Disimpan', description: `Anda telah menyelesaikan "${material?.title}".` });
+        toast({ title: 'Progres Diajukan', description: `"${material?.title}" telah diajukan untuk peninjauan.` });
       })
       .catch(err => {
         const permissionError = new FirestorePermissionError({
@@ -97,7 +101,6 @@ export default function MaterialDetailPage({ params }: { params: { id: string } 
     notFound();
   }
   
-  // Extract YouTube video ID from URL
   const getYoutubeEmbedUrl = (url: string) => {
     try {
       const videoUrl = new URL(url);
@@ -110,6 +113,32 @@ export default function MaterialDetailPage({ params }: { params: { id: string } 
 
   const youtubeEmbedUrl = material.youtubeUrl ? getYoutubeEmbedUrl(material.youtubeUrl) : null;
   const googleDrivePdfEmbedUrl = material.pdfUrl ? `https://drive.google.com/file/d/${material.pdfUrl}/preview` : null;
+
+  const renderActionButton = () => {
+    if (userProgress) {
+        if (userProgress.status === 'completed') {
+            return (
+                <Button disabled className='w-full bg-green-600 hover:bg-green-600'>
+                    <CheckCircle className="mr-2 h-4 w-4" />
+                    Selesai
+                </Button>
+            );
+        }
+        if (userProgress.status === 'pending_review') {
+             return (
+                <Button disabled className='w-full'>
+                    <Clock className="mr-2 h-4 w-4" />
+                    Menunggu Peninjauan
+                </Button>
+            );
+        }
+    }
+    return (
+        <Button onClick={handleSubmitProgress} disabled={isSubmitting || !user} className='w-full'>
+            {isSubmitting ? 'Mengajukan...' : 'Ajukan untuk Peninjauan'}
+        </Button>
+    );
+  };
 
 
   return (
@@ -147,7 +176,6 @@ export default function MaterialDetailPage({ params }: { params: { id: string } 
                 <CardTitle className='flex items-center gap-2'><BookOpen /> Isi Materi</CardTitle>
               </CardHeader>
               <CardContent className="prose dark:prose-invert max-w-none whitespace-pre-wrap">
-                 {/* This is where markdown content would be rendered */}
                 <p>{material.textContent}</p>
               </CardContent>
             </Card>
@@ -171,19 +199,10 @@ export default function MaterialDetailPage({ params }: { params: { id: string } 
         <div className="space-y-6">
             <Card>
                 <CardHeader>
-                    <CardTitle>Aksi</CardTitle>
+                    <CardTitle>Status Progres</CardTitle>
                 </CardHeader>
                 <CardContent>
-                    {isCompleted ? (
-                        <Button disabled className='w-full'>
-                            <CheckCircle className="mr-2 h-4 w-4" />
-                            Selesai
-                        </Button>
-                    ) : (
-                         <Button onClick={handleComplete} disabled={isSubmitting || !user} className='w-full'>
-                            {isSubmitting ? 'Menyimpan...' : 'Tandai sebagai Selesai'}
-                        </Button>
-                    )}
+                    {renderActionButton()}
                     {!user && !userLoading && <p className="text-xs text-center text-muted-foreground mt-2">Anda harus login untuk menyimpan progres.</p>}
                 </CardContent>
             </Card>

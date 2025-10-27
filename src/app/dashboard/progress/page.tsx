@@ -5,7 +5,7 @@ import { useCollection, useUser, useDoc } from '@/firebase';
 import type { UserProgress, Material } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { BookOpen, AlertCircle, CheckCircle, TrendingUp } from 'lucide-react';
+import { BookOpen, AlertCircle, CheckCircle, TrendingUp, Clock } from 'lucide-react';
 import Link from 'next/link';
 
 function ProgressSkeleton() {
@@ -19,6 +19,26 @@ function ProgressSkeleton() {
       <Skeleton className="h-6 w-24" />
     </Card>
   ));
+}
+
+function ProgressStatusIndicator({ status }: { status: UserProgress['status'] }) {
+    if (status === 'completed') {
+        return (
+            <div className="flex items-center gap-2 text-green-600">
+                <CheckCircle className="h-5 w-5" />
+                <span className="font-medium text-sm hidden sm:inline">Selesai</span>
+            </div>
+        );
+    }
+    if (status === 'pending_review') {
+        return (
+            <div className="flex items-center gap-2 text-orange-500">
+                <Clock className="h-5 w-5" />
+                <span className="font-medium text-sm hidden sm:inline">Peninjauan</span>
+            </div>
+        );
+    }
+    return null;
 }
 
 function ProgressItem({ progress }: { progress: UserProgress }) {
@@ -49,13 +69,10 @@ function ProgressItem({ progress }: { progress: UserProgress }) {
                 <div className="flex-1">
                     <p className="font-semibold text-lg">{material.title}</p>
                     <p className="text-sm text-muted-foreground">
-                    Selesai pada: {progress.completedAt ? new Date((progress.completedAt as any).seconds * 1000).toLocaleDateString('id-ID') : 'N/A'}
+                    Status diperbarui pada: {progress.completedAt ? new Date((progress.completedAt as any).seconds * 1000).toLocaleDateString('id-ID') : 'N/A'}
                     </p>
                 </div>
-                <div className="flex items-center gap-2 text-green-600">
-                    <CheckCircle className="h-5 w-5" />
-                    <span className="font-medium text-sm hidden sm:inline">Selesai</span>
-                </div>
+                <ProgressStatusIndicator status={progress.status} />
             </div>
       </Link>
     </Card>
@@ -75,7 +92,7 @@ export default function ProgressPage() {
       <div className="text-center space-y-2 mb-12">
         <h1 className="text-4xl font-headline font-bold">Progres Saya</h1>
         <p className="text-lg text-muted-foreground">
-          Lihat semua materi yang telah Anda selesaikan. Klik untuk meninjau kembali.
+          Lihat semua materi yang telah Anda ajukan atau selesaikan. Klik untuk meninjau kembali.
         </p>
       </div>
       <div className="max-w-4xl mx-auto space-y-4">
