@@ -132,7 +132,7 @@
             "userId": { "type": "string" },
             "materialId": { "type": "string" },
             "clubYear": { "type": "string" },
-            "status": { "type": "string", "enum": ["completed", "in_progress", "pending_review"] },
+            "status": { "type": "string", "enum": ["completed", "in_progress", "pending_review", "needs_revision"] },
             "submissionUrl": { "type": "string", "format": "uri", "description": "Link to uploaded assignment." },
             "mentorNotes": { "type": "string" },
             "completedAt": { "type": "string", "format": "date-time"}

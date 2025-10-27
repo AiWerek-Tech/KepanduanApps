@@ -77,10 +77,13 @@ export interface UserProgress {
     userId: string;
     materialId: string;
     clubYear: string;
-    status: 'completed' | 'in_progress' | 'pending_review';
+    status: 'completed' | 'in_progress' | 'pending_review' | 'needs_revision';
     submissionUrl?: string;
     mentorNotes?: string;
     completedAt?: Timestamp;
+    // For querying
+    user?: UserProfile;
+    material?: Material;
 }
 
 export interface Certificate {

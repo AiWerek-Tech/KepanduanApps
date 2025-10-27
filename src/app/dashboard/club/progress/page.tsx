@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useCollection, useDoc, useUser } from '@/firebase';
+import { useCollection, useDoc, useUser, useFirestore } from '@/firebase';
 import type { UserProfile, UserProgress, Material } from '@/lib/types';
 import {
   Table,
@@ -14,7 +14,11 @@ import {
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Check, X } from 'lucide-react';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
+import { doc, updateDoc } from 'firebase/firestore';
+import { useToast } from '@/hooks/use-toast';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 type ProgressWithDetails = UserProgress & {
   user?: UserProfile;
@@ -24,14 +28,16 @@ type ProgressWithDetails = UserProgress & {
 export default function ClubProgressManagementPage() {
   const { user } = useUser();
   const { data: leaderProfile } = useDoc<UserProfile>(user ? `users/${user.uid}` : '');
+  const firestore = useFirestore();
+  const { toast } = useToast();
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
   
   // 1. Get all users in the same club as the leader
-  const { data: clubMembers, loading: membersLoading } = useCollection<UserProfile>('users', {
-    where: leaderProfile ? ['clubId', '==', leaderProfile.clubId] : undefined
+  const { data: clubMembers, loading: membersLoading, refetch: refetchAll } = useCollection<UserProfile>('users', {
+    where: leaderProfile?.clubId ? ['clubId', '==', leaderProfile.clubId] : undefined
   });
 
   // 2. For each member, get their progress items that are pending review
-  // This is a simplified approach. In a real-world, large-scale app, this would be done with a more efficient query or cloud functions.
   const memberIds = useMemo(() => clubMembers?.map(m => m.id) || [], [clubMembers]);
   const { data: allProgress, loading: progressLoading } = useCollection<UserProgress>('progress', {
     where: ['status', '==', 'pending_review']
@@ -59,6 +65,36 @@ export default function ClubProgressManagementPage() {
   }, [pendingReviews, materials]);
   
   const loading = membersLoading || progressLoading || materialsLoading;
+
+  const handleUpdateStatus = async (progressItem: UserProgress, newStatus: 'completed' | 'needs_revision') => {
+    if (!progressItem.user?.uid) return;
+    setUpdatingId(progressItem.id);
+    const progressRef = doc(firestore, `users/${progressItem.user.uid}/progress`, progressItem.id);
+    
+    try {
+      await updateDoc(progressRef, { status: newStatus });
+      toast({
+        title: 'Sukses',
+        description: `Progres untuk "${progressItem.material?.title}" telah diperbarui.`,
+      });
+      refetchAll(); // Refetch all data to update the list
+    } catch (e: any) {
+      const permissionError = new FirestorePermissionError({
+        path: progressRef.path,
+        operation: 'update',
+        requestResourceData: { status: newStatus },
+      });
+      errorEmitter.emit('permission-error', permissionError);
+      toast({
+        variant: 'destructive',
+        title: 'Operasi Gagal',
+        description: 'Anda tidak memiliki izin untuk melakukan tindakan ini.',
+      });
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
 
   const renderSkeletons = () =>
     Array.from({ length: 3 }).map((_, index) => (
@@ -104,10 +140,20 @@ export default function ClubProgressManagementPage() {
                 <TableCell>{item.material?.title || 'Unknown Material'}</TableCell>
                 <TableCell>{item.completedAt ? new Date((item.completedAt as any).seconds * 1000).toLocaleDateString() : 'N/A'}</TableCell>
                 <TableCell className="text-right">
-                  <Button variant="ghost" size="icon" disabled>
+                  <Button 
+                    variant="ghost" 
+                    size="icon" 
+                    disabled={updatingId === item.id}
+                    onClick={() => handleUpdateStatus(item, 'completed')}
+                  >
                     <Check className="h-4 w-4 text-green-600" />
                   </Button>
-                  <Button variant="ghost" size="icon" disabled>
+                  <Button 
+                    variant="ghost" 
+                    size="icon" 
+                    disabled={updatingId === item.id}
+                    onClick={() => handleUpdateStatus(item, 'needs_revision')}
+                  >
                     <X className="h-4 w-4 text-destructive" />
                   </Button>
                 </TableCell>

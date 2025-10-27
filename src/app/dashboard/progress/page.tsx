@@ -5,7 +5,7 @@ import { useCollection, useUser, useDoc } from '@/firebase';
 import type { UserProgress, Material } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { BookOpen, AlertCircle, CheckCircle, TrendingUp, Clock } from 'lucide-react';
+import { BookOpen, AlertCircle, CheckCircle, TrendingUp, Clock, XCircle } from 'lucide-react';
 import Link from 'next/link';
 
 function ProgressSkeleton() {
@@ -35,6 +35,14 @@ function ProgressStatusIndicator({ status }: { status: UserProgress['status'] })
             <div className="flex items-center gap-2 text-orange-500">
                 <Clock className="h-5 w-5" />
                 <span className="font-medium text-sm hidden sm:inline">Peninjauan</span>
+            </div>
+        );
+    }
+    if (status === 'needs_revision') {
+        return (
+            <div className="flex items-center gap-2 text-red-500">
+                <XCircle className="h-5 w-5" />
+                <span className="font-medium text-sm hidden sm:inline">Revisi</span>
             </div>
         );
     }
