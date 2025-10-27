@@ -13,6 +13,7 @@ import {
   BookCopy,
   Shirt,
   Award,
+  TestTube,
 } from 'lucide-react';
 import type { RecommendContentInput } from '@/ai/flows/content-recommendation';
 
@@ -95,6 +96,11 @@ export const dashboardNavItems = [
     href: '#',
     label: 'Kepahaman (Honors)',
     icon: Award,
+  },
+  {
+    href: '/test-ai',
+    label: 'Tes AI',
+    icon: TestTube,
   },
 ];
 

@@ -13,15 +13,18 @@ import {
   SidebarMenuButton,
   SidebarInset,
   SidebarTrigger,
+  SidebarSeparator,
 } from '@/components/ui/sidebar';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { dashboardNavItems } from '@/lib/data';
 import { Button } from '@/components/ui/button';
-import { LogOut, Settings } from 'lucide-react';
+import { LogOut, Settings, TestTube } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const mainNavItems = dashboardNavItems.filter(item => item.label !== 'Tes AI');
+  const testNavItem = dashboardNavItems.find(item => item.label === 'Tes AI');
 
   return (
     <SidebarProvider>
@@ -36,7 +39,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </SidebarHeader>
         <SidebarContent>
           <SidebarMenu>
-            {dashboardNavItems.map((item) => (
+            {mainNavItems.map((item) => (
               <SidebarMenuItem key={item.label}>
                 <SidebarMenuButton
                   asChild
@@ -52,7 +55,25 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             ))}
           </SidebarMenu>
         </SidebarContent>
-        {/* Footer content removed for a cleaner sidebar as per modern design */}
+        <SidebarContent className="!flex-grow-0">
+          <SidebarSeparator />
+            <SidebarMenu>
+                {testNavItem && (
+                    <SidebarMenuItem>
+                        <SidebarMenuButton
+                            asChild
+                            isActive={pathname === testNavItem.href}
+                            tooltip={testNavItem.label}
+                        >
+                            <Link href={testNavItem.href}>
+                                <testNavItem.icon />
+                                <span>{testNavItem.label}</span>
+                            </Link>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                )}
+            </SidebarMenu>
+        </SidebarContent>
       </Sidebar>
       <SidebarInset>
         <header className="sticky top-0 z-40 flex h-14 items-center gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
