@@ -8,8 +8,12 @@ import {
   Award,
   Bell,
   MessageSquare,
-  Shield,
   Sparkles,
+  Shield,
+  Compass,
+  UserCheck,
+  BarChart3,
+  WifiOff,
 } from 'lucide-react';
 import type { RecommendContentInput } from '@/ai/flows/content-recommendation';
 
@@ -100,6 +104,8 @@ export const dashboardNavItems = [
   },
 ];
 
+// This mock data is now primarily a fallback or for testing purposes, 
+// as the live component will fetch real data.
 export const mockUserAndContent: RecommendContentInput = {
   userProfile: {
     userId: 'user-pathfinder-123',
