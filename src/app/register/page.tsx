@@ -83,7 +83,7 @@ export default function RegisterPage() {
         displayName: values.fullName,
       });
 
-      const userProfile: Omit<UserProfile, 'id'> = {
+      const userProfileData: Omit<UserProfile, 'id'> = {
         uid: user.uid,
         email: values.email,
         displayName: values.fullName,
@@ -96,12 +96,12 @@ export default function RegisterPage() {
       
       const userDocRef = doc(firestore, 'users', user.uid);
       
-      await setDoc(userDocRef, userProfile)
+      await setDoc(userDocRef, userProfileData)
         .catch((serverError) => {
             const permissionError = new FirestorePermissionError({
                 path: userDocRef.path,
                 operation: 'create',
-                requestResourceData: userProfile,
+                requestResourceData: userProfileData,
             });
             errorEmitter.emit('permission-error', permissionError);
             throw permissionError;
