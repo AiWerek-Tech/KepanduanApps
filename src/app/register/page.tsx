@@ -71,7 +71,7 @@ export default function RegisterPage() {
         email: values.email,
         displayName: values.fullName,
         photoURL: user.photoURL || '',
-        appRole: 'Adventurer', // Default role for new sign-ups
+        appRole: 'System Admin', // Set default role to System Admin for initial setup
         createdAt: serverTimestamp(),
       };
       
