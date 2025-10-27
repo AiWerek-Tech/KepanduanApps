@@ -84,7 +84,7 @@ export default function RegisterPage() {
       console.log('Sign in successful for testing.');
       
       /* 
-      // ORIGINAL REGISTRATION CODE - Temporarily disabled
+      // ORIGINAL REGISTRATION CODE - Temporarily disabled due to project-level block
       const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
       const user = userCredential.user;
 
@@ -126,10 +126,10 @@ export default function RegisterPage() {
     } catch (error: any) {
       console.error('Operation failed:', error);
       let description = 'Terjadi kesalahan. Silakan coba lagi.';
-      if (error.code === 'auth/email-already-in-use') {
-        description = 'Email ini sudah terdaftar. Silakan gunakan email lain atau masuk.';
-      } else if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password') {
-        description = 'Login gagal. Email atau password salah.';
+      if (error.code === 'auth/email-already-in-use' || error.code?.includes('signup-are-blocked')) {
+        description = 'Pendaftaran pengguna diblokir di level proyek. Halaman ini untuk sementara berfungsi sebagai login. Pastikan Anda telah membuat pengguna secara manual di Firebase Console.';
+      } else if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code?.includes('signinwithpassword-are-blocked')) {
+        description = 'Login gagal. Pastikan email dan password benar, dan login diizinkan di proyek Anda.';
       }
       else if (error instanceof FirestorePermissionError) {
         description = 'Gagal menyimpan profil pengguna. Anda mungkin tidak memiliki izin.';
@@ -150,7 +150,7 @@ export default function RegisterPage() {
         <CardHeader>
           <CardTitle className="text-2xl font-headline">Buat Akun Uji Coba / Login</CardTitle>
           <CardDescription>
-            Karena pendaftaran diblokir di level proyek, halaman ini untuk sementara berfungsi sebagai login. Buat pengguna secara manual di Firebase Console terlebih dahulu.
+            Karena pendaftaran/login diblokir di level proyek, halaman ini untuk sementara berfungsi sebagai login. Buat pengguna secara manual di Firebase Console terlebih dahulu.
           </CardDescription>
         </CardHeader>
         <Form {...form}>
@@ -227,7 +227,7 @@ export default function RegisterPage() {
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder={conferencesLoading ? "Memuat..." : "Pilih konferens"} />
-                        </SelectTrigger>
+                        </Trigger>
                       </FormControl>
                       <SelectContent>
                         <SelectItem value="NONE">Tidak ada</SelectItem>
@@ -250,7 +250,7 @@ export default function RegisterPage() {
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder={clubsLoading ? "Memuat..." : "Pilih klub"} />
-                        </SelectTrigger>
+                        </Trigger>
                       </FormControl>
                       <SelectContent>
                         <SelectItem value="NONE">Tidak ada</SelectItem>
