@@ -45,7 +45,7 @@ export default function MateriPage() {
             <CardHeader>
               <CardTitle>{material.title}</CardTitle>
               <CardDescription>
-                Kategori: {material.category || 'Umum'}
+                Kelas: {material.classLevel || 'Umum'}
               </CardDescription>
             </CardHeader>
             <CardContent className="flex-grow">
@@ -55,7 +55,6 @@ export default function MateriPage() {
             </CardContent>
             <CardFooter>
                 <Button asChild className="w-full">
-                    {/* The link will be updated later to a dynamic route */}
                     <Link href={`/dashboard/materi/${material.id}`}>
                         <BookOpen className="mr-2 h-4 w-4" />
                         Baca Selengkapnya

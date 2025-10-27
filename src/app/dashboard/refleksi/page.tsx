@@ -13,15 +13,15 @@ import { FirestorePermissionError } from '@/firebase/errors';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function RefleksiPage() {
-    const { user } = useUser();
+    const { user, loading: userLoading } = useUser();
     const firestore = useFirestore();
     const { toast } = useToast();
     const [newReflection, setNewReflection] = useState('');
     const [loadingSubmit, setLoadingSubmit] = useState(false);
 
     // Fetching existing reflections for the logged-in user
-    const { data: reflections, loading, error } = useCollection<Reflection>('reflections', {
-        where: user ? ['userId', '==', user.uid] : undefined
+    const { data: reflections, loading: reflectionsLoading, error } = useCollection<Reflection>('reflections', {
+        where: user ? ['userId', '==', user.uid] : undefined,
     });
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -31,7 +31,7 @@ export default function RefleksiPage() {
         setLoadingSubmit(true);
         const reflectionData = {
             userId: user.uid,
-            materialId: 'general', // Placeholder, to be replaced with actual material ID
+            materialId: 'general', // Placeholder, can be linked to specific material later
             content: newReflection,
             createdAt: serverTimestamp(),
         };
@@ -53,6 +53,11 @@ export default function RefleksiPage() {
                     requestResourceData: reflectionData,
                 });
                 errorEmitter.emit('permission-error', permissionError);
+                 toast({
+                    variant: 'destructive',
+                    title: 'Gagal Menyimpan Refleksi',
+                    description: 'Anda tidak memiliki izin untuk melakukan tindakan ini.',
+                });
             })
             .finally(() => {
                 setLoadingSubmit(false);
@@ -72,6 +77,8 @@ export default function RefleksiPage() {
         </Card>
       ))
     );
+
+    const loading = userLoading || reflectionsLoading;
 
     return (
         <div className="container py-12 md:py-24">
@@ -113,19 +120,23 @@ export default function RefleksiPage() {
                     {loading && renderSkeletons()}
                     {error && <p className="text-destructive">Gagal memuat refleksi: {error.message}</p>}
                     {!loading && !reflections?.length && (
-                        <p className="text-muted-foreground">{user ? 'Anda belum memiliki refleksi.' : 'Masuk untuk melihat riwayat refleksi Anda.'}</p>
+                        <Card>
+                            <CardContent className='pt-6'>
+                                <p className="text-muted-foreground text-center">{user ? 'Anda belum memiliki refleksi.' : 'Masuk untuk melihat riwayat refleksi Anda.'}</p>
+                            </CardContent>
+                        </Card>
                     )}
                     {reflections?.map((reflection) => (
                         <Card key={reflection.id}>
                             <CardHeader>
                                 <CardDescription>
                                     {reflection.createdAt ? new Date((reflection.createdAt as any).seconds * 1000).toLocaleDateString('id-ID', {
-                                        day: 'numeric', month: 'long', year: 'numeric'
+                                        day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit'
                                     }) : 'Tanggal tidak diketahui'}
                                 </CardDescription>
                             </CardHeader>
                             <CardContent>
-                                <p>{reflection.content}</p>
+                                <p className="whitespace-pre-wrap">{reflection.content}</p>
                             </CardContent>
                         </Card>
                     ))}

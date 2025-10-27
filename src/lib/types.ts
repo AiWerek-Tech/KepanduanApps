@@ -1,37 +1,85 @@
 import type { Timestamp } from 'firebase/firestore';
 
+export interface UserProfile {
+    id: string; // Document ID
+    uid: string;
+    email: string;
+    displayName?: string;
+    photoURL?: string;
+    clubId?: string;
+    appRole: 'System Admin' | 'Club Leader' | 'Member' | 'Contributor';
+    clubPositions?: string[];
+    currentClass?: string;
+    createdAt: Timestamp;
+}
+
+export interface Club {
+    id: string; // Document ID
+    name: string;
+    logoUrl?: string;
+    church?: string;
+    district?: string;
+    conference?: string;
+    history?: string;
+    description?: string;
+    contactInfo?: string;
+}
+
 export interface Material {
-    id: string;
+    id: string; // Document ID
     title: string;
     textContent?: string;
-    pdfUrl?: string;
-    audioUrl?: string;
+    pdfUrl?: string; // Should be a Google Drive File ID
+    audioUrl?: string; // Should be a Google Drive File ID
     youtubeUrl?: string;
     category?: string;
-    classType?: 'Adventurer' | 'Pathfinder' | 'Master Guide';
+    classLevel?: 'Little Lamb' | 'Early Bird' | 'Busy Bee' | 'Sunbeam' | 'Builder' | 'Helping Hands' | 'Friend' | 'Companion' | 'Explorer' | 'Ranger' | 'Voyager' | 'Guide' | 'Master Guide';
 }
 
 export interface Reflection {
-    id: string;
+    id: string; // Document ID
     userId: string;
     materialId: string;
     content: string;
-    createdAt: Timestamp | Date;
+    createdAt: Timestamp;
 }
 
 export interface Notification {
-    id: string;
+    id: string; // Document ID
     title: string;
     content: string;
     userId?: string;
-    createdAt: Timestamp | Date;
+    clubId?: string;
+    createdAt: Timestamp;
 }
 
-export interface UserProfile {
-    uid: string;
-    email: string;
-    displayName: string;
-    photoURL?: string;
-    role: 'Adventurer' | 'Pathfinder' | 'CMG' | 'Master Guide' | 'Contributor' | 'Admin';
-    createdAt: Timestamp | Date;
+export interface UserProgress {
+    id: string; // Document ID
+    userId: string;
+    materialId: string;
+    clubYear: string;
+    status: 'completed' | 'in_progress' | 'pending_review';
+    submissionUrl?: string;
+    mentorNotes?: string;
+    completedAt?: Timestamp;
+}
+
+export interface Certificate {
+    id: string; // Document ID
+    userId: string;
+    classCompleted: string;
+    issueDate: string; // Or Timestamp
+    clubDirectorName: string;
+    pdfUrl?: string;
+}
+
+export interface Activity {
+    id: string; // Document ID
+    clubId: string;
+    title: string;
+    description?: string;
+    category: 'Pelatihan' | 'Ibadah' | 'Penamatan' | 'Kemah';
+    startDate: Timestamp;
+    endDate?: Timestamp;
+    location?: string;
 }
