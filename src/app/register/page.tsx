@@ -97,6 +97,7 @@ export default function RegisterPage() {
       };
       
       const userDocRef = doc(firestore, 'users', user.uid);
+      
       await setDoc(userDocRef, userProfileData);
 
       toast({
