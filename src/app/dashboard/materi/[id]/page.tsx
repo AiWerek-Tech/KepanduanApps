@@ -54,7 +54,7 @@ export default function MaterialDetailPage({ params }: { params: { id: string } 
     <div className="container py-12 md:py-16">
       <div className="space-y-2 mb-8">
         <h1 className="text-4xl font-headline font-bold">{material.title}</h1>
-        <p className="text-lg text-muted-foreground">Kelas: {material.classLevel}</p>
+        <p className="text-lg text-muted-foreground">Kelas: {material.classLevel || 'Umum'} | Kategori: {material.category || 'Tidak ada kategori'}</p>
       </div>
 
       <div className="grid gap-8 lg:grid-cols-3">
@@ -84,7 +84,7 @@ export default function MaterialDetailPage({ params }: { params: { id: string } 
               <CardHeader>
                 <CardTitle className='flex items-center gap-2'><BookOpen /> Isi Materi</CardTitle>
               </CardHeader>
-              <CardContent className="prose dark:prose-invert max-w-none">
+              <CardContent className="prose dark:prose-invert max-w-none whitespace-pre-wrap">
                  {/* This is where markdown content would be rendered */}
                 <p>{material.textContent}</p>
               </CardContent>
@@ -97,7 +97,7 @@ export default function MaterialDetailPage({ params }: { params: { id: string } 
                     <CardTitle className='flex items-center gap-2'><FileText /> Dokumen PDF</CardTitle>
                 </CardHeader>
                 <CardContent>
-                    <div className="aspect-[4/5]">
+                    <div className="aspect-[4/5] w-full">
                        <iframe src={googleDrivePdfEmbedUrl} className="w-full h-full rounded-lg border" />
                     </div>
                 </CardContent>

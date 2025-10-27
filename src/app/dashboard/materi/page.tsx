@@ -1,3 +1,4 @@
+
 'use client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -36,7 +37,7 @@ export default function MateriPage() {
           Jelajahi semua materi yang tersedia untuk meningkatkan pengetahuanmu.
         </p>
       </div>
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 max-w-5xl mx-auto">
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 max-w-6xl mx-auto">
         {loading && renderSkeletons()}
         {error && <p className="text-destructive col-span-full text-center">Gagal memuat materi: {error.message}</p>}
         {!loading && !materials?.length && <p className="col-span-full text-center">Belum ada materi yang tersedia.</p>}
@@ -45,7 +46,7 @@ export default function MateriPage() {
             <CardHeader>
               <CardTitle>{material.title}</CardTitle>
               <CardDescription>
-                Kelas: {material.classLevel || 'Umum'}
+                Kelas: {material.classLevel || 'Umum'} | Kategori: {material.category || 'Tidak ada kategori'}
               </CardDescription>
             </CardHeader>
             <CardContent className="flex-grow">
