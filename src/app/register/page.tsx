@@ -76,10 +76,10 @@ export default function RegisterPage() {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setLoading(true);
-    let user;
+    let userCredential;
     try {
-      const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
-      user = userCredential.user;
+      userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
+      const user = userCredential.user;
 
       await updateProfile(user, {
         displayName: values.fullName,
@@ -97,7 +97,6 @@ export default function RegisterPage() {
       };
       
       const userDocRef = doc(firestore, 'users', user.uid);
-      
       await setDoc(userDocRef, userProfileData);
 
       toast({
@@ -105,7 +104,6 @@ export default function RegisterPage() {
         description: 'Anda akan diarahkan ke dasbor.',
       });
       router.push('/dashboard');
-
     } catch (error: any) {
       console.error('Registration failed:', error);
       
@@ -117,9 +115,9 @@ export default function RegisterPage() {
       }
 
       // We only emit a permission error if the auth part succeeded but firestore failed.
-      if (user && error.name === 'FirebaseError' && error.code.includes('permission-denied')) {
+      if (userCredential && error.name === 'FirebaseError' && error.code.includes('permission-denied')) {
         const permissionError = new FirestorePermissionError({
-            path: `users/${user.uid}`,
+            path: `users/${userCredential.user.uid}`,
             operation: 'create',
             requestResourceData: values,
         });
@@ -198,7 +196,7 @@ export default function RegisterPage() {
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder="Pilih sebuah peran" />
-                        </Trigger>
+                        </SelectTrigger>
                       </FormControl>
                       <SelectContent>
                         {appRoles.map(role => (
