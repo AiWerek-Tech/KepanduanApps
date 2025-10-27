@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile } from 'firebase/auth';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 
 import { Button } from '@/components/ui/button';
@@ -77,6 +77,14 @@ export default function RegisterPage() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setLoading(true);
     try {
+      // TEMPORARY CHANGE: Use signIn instead of createUser to bypass sign-up block for testing.
+      // After fixing the GCP config, this should be changed back to createUserWithEmailAndPassword.
+      console.log('Attempting to sign in for testing purposes...');
+      const userCredential = await signInWithEmailAndPassword(auth, values.email, values.password);
+      console.log('Sign in successful for testing.');
+      
+      /* 
+      // ORIGINAL REGISTRATION CODE - Temporarily disabled
       const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
       const user = userCredential.user;
 
@@ -107,24 +115,28 @@ export default function RegisterPage() {
             errorEmitter.emit('permission-error', permissionError);
             throw permissionError;
         });
+      */
 
       toast({
-        title: 'Akun Dibuat!',
-        description: 'Selamat datang! Anda akan diarahkan ke dasbor.',
+        title: 'Login Berhasil! (Mode Uji Coba)',
+        description: 'Anda akan diarahkan ke dasbor.',
       });
       router.push('/dashboard');
 
     } catch (error: any) {
-      console.error('Registration failed:', error);
+      console.error('Operation failed:', error);
       let description = 'Terjadi kesalahan. Silakan coba lagi.';
       if (error.code === 'auth/email-already-in-use') {
         description = 'Email ini sudah terdaftar. Silakan gunakan email lain atau masuk.';
-      } else if (error instanceof FirestorePermissionError) {
+      } else if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password') {
+        description = 'Login gagal. Email atau password salah.';
+      }
+      else if (error instanceof FirestorePermissionError) {
         description = 'Gagal menyimpan profil pengguna. Anda mungkin tidak memiliki izin.';
       }
       toast({
         variant: 'destructive',
-        title: 'Pendaftaran Gagal',
+        title: 'Operasi Gagal',
         description,
       });
     } finally {
@@ -136,9 +148,9 @@ export default function RegisterPage() {
     <div className="flex items-center justify-center min-h-[calc(100vh-10rem)] py-12">
       <Card className="w-full max-w-md">
         <CardHeader>
-          <CardTitle className="text-2xl font-headline">Buat Akun Uji Coba</CardTitle>
+          <CardTitle className="text-2xl font-headline">Buat Akun Uji Coba / Login</CardTitle>
           <CardDescription>
-            Pilih peran untuk menguji fungsionalitas yang berbeda.
+            Karena pendaftaran diblokir di level proyek, halaman ini untuk sementara berfungsi sebagai login. Buat pengguna secara manual di Firebase Console terlebih dahulu.
           </CardDescription>
         </CardHeader>
         <Form {...form}>
@@ -149,7 +161,7 @@ export default function RegisterPage() {
                 name="fullName"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Nama Lengkap</FormLabel>
+                    <FormLabel>Nama Lengkap (Diabaikan saat login)</FormLabel>
                     <FormControl>
                       <Input placeholder="John Doe" {...field} disabled={loading} />
                     </FormControl>
@@ -188,7 +200,7 @@ export default function RegisterPage() {
                 name="appRole"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Peran (Untuk Testing)</FormLabel>
+                    <FormLabel>Peran (Diabaikan saat login)</FormLabel>
                     <Select onValueChange={field.onChange} defaultValue={field.value} disabled={loading}>
                       <FormControl>
                         <SelectTrigger>
@@ -210,7 +222,7 @@ export default function RegisterPage() {
                 name="conferenceId"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Afiliasi Konferens (Opsional)</FormLabel>
+                    <FormLabel>Afiliasi Konferens (Diabaikan saat login)</FormLabel>
                     <Select onValueChange={field.onChange} value={field.value || ''} disabled={conferencesLoading || loading}>
                       <FormControl>
                         <SelectTrigger>
@@ -233,7 +245,7 @@ export default function RegisterPage() {
                 name="clubId"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Afiliasi Klub (Opsional)</FormLabel>
+                    <FormLabel>Afiliasi Klub (Diabaikan saat login)</FormLabel>
                     <Select onValueChange={field.onChange} value={field.value || ''} disabled={clubsLoading || loading}>
                       <FormControl>
                         <SelectTrigger>
@@ -254,12 +266,12 @@ export default function RegisterPage() {
             </CardContent>
             <CardFooter className="flex flex-col">
               <Button type="submit" className="w-full" disabled={loading}>
-                {loading ? 'Memproses...' : 'Buat Akun'}
+                {loading ? 'Memproses...' : 'Login (Mode Uji Coba)'}
               </Button>
               <div className="mt-4 text-center text-sm">
-                Sudah punya akun?{' '}
+                Login ke akun yang ada.{' '}
                 <Link href="/login" className="underline">
-                  Masuk
+                  Pergi ke halaman login asli
                 </Link>
               </div>
             </CardFooter>
