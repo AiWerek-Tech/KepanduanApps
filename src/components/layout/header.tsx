@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
 import { useState } from 'react';
+import { useUser } from '@/firebase';
 
 const navLinks = [
   { href: '/', label: 'Home' },
@@ -17,6 +18,7 @@ const navLinks = [
 export default function Header() {
   const pathname = usePathname();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { user, loading } = useUser();
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -46,12 +48,20 @@ export default function Header() {
         </nav>
 
         <div className="flex flex-1 items-center justify-end space-x-4">
-          <Button asChild variant="ghost">
-            <Link href="/login">Masuk</Link>
-          </Button>
-          <Button asChild>
-            <Link href="/register">Daftar</Link>
-          </Button>
+          {!loading && user ? (
+             <Button asChild>
+                <Link href="/dashboard">Dashboard</Link>
+             </Button>
+          ) : !loading && !user ? (
+            <>
+              <Button asChild variant="ghost">
+                <Link href="/login">Masuk</Link>
+              </Button>
+              <Button asChild>
+                <Link href="/register">Daftar</Link>
+              </Button>
+            </>
+          ) : null }
           
           <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
             <SheetTrigger asChild>
@@ -84,6 +94,17 @@ export default function Header() {
                         </Link>
                       </li>
                     ))}
+                    {!loading && user && (
+                       <li>
+                         <Link
+                           href="/dashboard"
+                           className="text-lg text-primary font-semibold"
+                           onClick={() => setIsMobileMenuOpen(false)}
+                         >
+                           Dashboard
+                         </Link>
+                       </li>
+                    )}
                   </ul>
                 </nav>
               </div>

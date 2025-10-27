@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { createUserWithEmailAndPassword } from 'firebase/auth';
+import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 
 import { Button } from '@/components/ui/button';
@@ -60,27 +60,30 @@ export default function RegisterPage() {
       const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
       const user = userCredential.user;
 
+      // Update Firebase Auth profile
+      await updateProfile(user, {
+        displayName: values.fullName,
+      });
+
       const userProfile = {
         uid: user.uid,
         email: values.email,
         displayName: values.fullName,
-        photoURL: '',
+        photoURL: user.photoURL || '',
         appRole: 'Member', // Default role for new sign-ups
         createdAt: serverTimestamp(),
       };
       
       const userDocRef = doc(firestore, 'users', user.uid);
       
-      await setDoc(userDocRef, userProfile)
+      setDoc(userDocRef, userProfile)
         .catch((serverError) => {
-            // This simulates a permission error for demonstration purposes if security rules were active.
             const permissionError = new FirestorePermissionError({
                 path: userDocRef.path,
                 operation: 'create',
                 requestResourceData: userProfile,
             });
             errorEmitter.emit('permission-error', permissionError);
-            // Re-throw to be caught by the outer catch block
             throw permissionError;
         });
 
