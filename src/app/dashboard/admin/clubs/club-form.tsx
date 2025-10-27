@@ -45,7 +45,7 @@ const formSchema = z.object({
   description: z.string().optional(),
   church: z.string().optional(),
   district: z.string().optional(),
-  conferenceId: z.string().optional(),
+  conferenceId: z.string().min(1, 'A conference must be selected.'),
   history: z.string().optional(),
   contactInfo: z.string().optional(),
 });
@@ -53,9 +53,13 @@ const formSchema = z.object({
 type ClubFormProps = {
   club?: Club;
   onSuccess: () => void;
+  /** Used by Conference Admins to scope new clubs to their conference */
+  defaultConferenceId?: string;
+  /** If true, the conference field is disabled (for Conference Admins) */
+  isConferenceContext?: boolean;
 };
 
-export default function ClubForm({ club, onSuccess }: ClubFormProps) {
+export default function ClubForm({ club, onSuccess, defaultConferenceId, isConferenceContext = false }: ClubFormProps) {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const firestore = useFirestore();
@@ -64,32 +68,34 @@ export default function ClubForm({ club, onSuccess }: ClubFormProps) {
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: club || {
+    defaultValues: {
       name: '',
       description: '',
       church: '',
       district: '',
-      conferenceId: '',
+      conferenceId: defaultConferenceId || '',
       history: '',
       contactInfo: '',
     },
   });
 
   useEffect(() => {
-    if (club) {
-      form.reset(club);
-    } else {
-        form.reset({
-            name: '',
-            description: '',
-            church: '',
-            district: '',
-            conferenceId: '',
-            history: '',
-            contactInfo: '',
-        });
+    if (open) {
+        if (club) {
+            form.reset(club);
+        } else {
+            form.reset({
+                name: '',
+                description: '',
+                church: '',
+                district: '',
+                conferenceId: defaultConferenceId || '',
+                history: '',
+                contactInfo: '',
+            });
+        }
     }
-  }, [club, form, open]);
+  }, [club, form, open, defaultConferenceId]);
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setLoading(true);
@@ -169,7 +175,7 @@ export default function ClubForm({ club, onSuccess }: ClubFormProps) {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Conference</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value} disabled={conferencesLoading}>
+                  <Select onValueChange={field.onChange} value={field.value} disabled={conferencesLoading || isConferenceContext}>
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder={conferencesLoading ? "Loading..." : "Select a conference"} />

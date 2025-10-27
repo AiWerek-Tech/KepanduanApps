@@ -11,7 +11,7 @@ import type { Conference, UserProfile } from '@/lib/types';
 export default function ConferenceDashboardPage() {
     const { user } = useUser();
     const { data: userProfile } = useDoc<UserProfile>(user ? `users/${user.uid}` : '');
-    const { data: conference } = useDoc<Conference>(userProfile ? `conferences/${userProfile.conferenceId}` : '');
+    const { data: conference } = useDoc<Conference>(userProfile && userProfile.conferenceId ? `conferences/${userProfile.conferenceId}` : '');
 
     return (
         <div className="container py-12">
@@ -26,11 +26,13 @@ export default function ConferenceDashboardPage() {
                  <Card>
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2"><Users /> Kelola Klub</CardTitle>
-                        <CardDescription>Lihat, setujui, dan kelola semua klub di wilayah Anda.</CardDescription>
+                        <CardDescription>Lihat, tambah, dan kelola semua klub di wilayah Anda.</CardDescription>
                     </CardHeader>
                     <CardContent>
-                         <Button disabled>
-                            Kelola Klub (Segera Hadir)
+                         <Button asChild>
+                            <Link href="/dashboard/conference/clubs">
+                                Kelola Klub
+                            </Link>
                         </Button>
                     </CardContent>
                 </Card>
