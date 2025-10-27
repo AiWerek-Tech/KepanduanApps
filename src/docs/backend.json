@@ -52,6 +52,17 @@
       },
       "required": ["uid", "email", "appRole", "createdAt"]
     },
+    "Conference": {
+        "title": "Conference",
+        "description": "Represents a regional conference overseeing multiple clubs.",
+        "type": "object",
+        "properties": {
+            "name": { "type": "string" },
+            "region": { "type": "string" },
+            "logoUrl": { "type": "string", "format": "uri" }
+        },
+        "required": ["name", "region"]
+    },
     "Club": {
         "title": "Club Profile",
         "description": "Represents a local Adventurer, Pathfinder, or Master Guide club.",
@@ -61,7 +72,7 @@
             "logoUrl": { "type": "string", "format": "uri" },
             "church": { "type": "string", "description": "Jemaat asal klub." },
             "district": { "type": "string", "description": "Daerah/Distrik." },
-            "conference": { "type": "string", "description": "Konferens/Uni." },
+            "conferenceId": { "type": "string", "description": "The ID of the conference this club belongs to." },
             "history": { "type": "string" },
             "description": { "type": "string" },
             "contactInfo": { "type": "string" }
@@ -185,6 +196,10 @@
       "/users/{userId}": {
           "schema": { "$ref": "#/entities/UserProfile" },
           "description": "Stores public user profile information."
+      },
+       "/conferences/{conferenceId}": {
+          "schema": { "$ref": "#/entities/Conference" },
+          "description": "Stores information for each regional conference."
       },
       "/clubs/{clubId}": {
           "schema": { "$ref": "#/entities/Club" },

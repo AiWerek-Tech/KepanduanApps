@@ -1,9 +1,9 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useCollection, useFirestore } from '@/firebase';
-import type { Club } from '@/lib/types';
+import type { Club, Conference } from '@/lib/types';
 import {
   Table,
   TableBody,
@@ -31,12 +31,22 @@ import { Skeleton } from '@/components/ui/skeleton';
 import ClubForm from './club-form';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
+import { Badge } from '@/components/ui/badge';
 
 export default function AdminClubsPage() {
-  const { data: clubs, loading, error, refetch } = useCollection<Club>('clubs');
+  const { data: clubs, loading: clubsLoading, error: clubsError, refetch } = useCollection<Club>('clubs');
+  const { data: conferences, loading: confsLoading, error: confsError } = useCollection<Conference>('conferences');
   const [clubToDelete, setClubToDelete] = useState<Club | null>(null);
   const firestore = useFirestore();
   const { toast } = useToast();
+
+  const conferenceMap = useMemo(() => {
+    if (!conferences) return new Map();
+    return new Map(conferences.map(c => [c.id, c.name]));
+  }, [conferences]);
+
+  const loading = clubsLoading || confsLoading;
+  const error = clubsError || confsError;
 
   const handleDelete = async () => {
     if (!clubToDelete) return;
@@ -124,7 +134,11 @@ export default function AdminClubsPage() {
               <TableRow key={club.id}>
                 <TableCell className="font-medium">{club.name}</TableCell>
                 <TableCell>{club.church || 'N/A'}</TableCell>
-                <TableCell>{club.conference || 'N/A'}</TableCell>
+                <TableCell>
+                    {club.conferenceId && conferenceMap.get(club.conferenceId) ? (
+                        <Badge variant="secondary">{conferenceMap.get(club.conferenceId)}</Badge>
+                    ) : 'N/A'}
+                </TableCell>
                 <TableCell className="text-right">
                   <ClubForm club={club} onSuccess={refetch} />
                   <AlertDialog>

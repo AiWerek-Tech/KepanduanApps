@@ -22,11 +22,18 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useState, useEffect } from 'react';
-import type { Club } from '@/lib/types';
-import { useFirestore } from '@/firebase';
+import type { Club, Conference } from '@/lib/types';
+import { useFirestore, useCollection } from '@/firebase';
 import { doc, setDoc, addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { errorEmitter } from '@/firebase/error-emitter';
@@ -38,7 +45,7 @@ const formSchema = z.object({
   description: z.string().optional(),
   church: z.string().optional(),
   district: z.string().optional(),
-  conference: z.string().optional(),
+  conferenceId: z.string().optional(),
   history: z.string().optional(),
   contactInfo: z.string().optional(),
 });
@@ -53,6 +60,7 @@ export default function ClubForm({ club, onSuccess }: ClubFormProps) {
   const [loading, setLoading] = useState(false);
   const firestore = useFirestore();
   const { toast } = useToast();
+  const { data: conferences, loading: conferencesLoading } = useCollection<Conference>('conferences');
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -61,7 +69,7 @@ export default function ClubForm({ club, onSuccess }: ClubFormProps) {
       description: '',
       church: '',
       district: '',
-      conference: '',
+      conferenceId: '',
       history: '',
       contactInfo: '',
     },
@@ -76,7 +84,7 @@ export default function ClubForm({ club, onSuccess }: ClubFormProps) {
             description: '',
             church: '',
             district: '',
-            conference: '',
+            conferenceId: '',
             history: '',
             contactInfo: '',
         });
@@ -157,6 +165,28 @@ export default function ClubForm({ club, onSuccess }: ClubFormProps) {
             />
             <FormField
               control={form.control}
+              name="conferenceId"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Conference</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value} disabled={conferencesLoading}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder={conferencesLoading ? "Loading..." : "Select a conference"} />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {conferences?.map(conf => (
+                        <SelectItem key={conf.id} value={conf.id}>{conf.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
               name="description"
               render={({ field }) => (
                 <FormItem>
@@ -189,19 +219,6 @@ export default function ClubForm({ club, onSuccess }: ClubFormProps) {
                   <FormLabel>District</FormLabel>
                   <FormControl>
                     <Input placeholder="e.g., DKI Jakarta" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="conference"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Conference</FormLabel>
-                  <FormControl>
-                    <Input placeholder="e.g., Konferens DKI Jakarta" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

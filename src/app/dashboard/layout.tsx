@@ -106,10 +106,17 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                         </Link>
                     </SidebarMenuButton>
                 </SidebarMenuItem>
+                <SidebarMenuItem>
+                    <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/admin/conference')}>
+                        <Link href="/dashboard/admin/conference">
+                            <span>Manage Conferences</span>
+                        </Link>
+                    </SidebarMenuButton>
+                </SidebarMenuItem>
                  <SidebarMenuItem>
-                    <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/admin/materi')}>
-                        <Link href="/dashboard/admin/materi">
-                            <span>Manage Materials</span>
+                    <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/admin/clubs')}>
+                        <Link href="/dashboard/admin/clubs">
+                            <span>Manage Clubs</span>
                         </Link>
                     </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -121,9 +128,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     </SidebarMenuButton>
                 </SidebarMenuItem>
                  <SidebarMenuItem>
-                    <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/admin/clubs')}>
-                        <Link href="/dashboard/admin/clubs">
-                            <span>Manage Clubs</span>
+                    <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/admin/materi')}>
+                        <Link href="/dashboard/admin/materi">
+                            <span>Manage Materials</span>
                         </Link>
                     </SidebarMenuButton>
                 </SidebarMenuItem>

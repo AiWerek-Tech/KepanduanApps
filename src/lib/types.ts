@@ -15,13 +15,20 @@ export interface UserProfile {
     createdAt: Timestamp;
 }
 
+export interface Conference {
+    id: string; // Document ID
+    name: string;
+    region: string;
+    logoUrl?: string;
+}
+
 export interface Club {
     id: string; // Document ID
     name: string;
     logoUrl?: string;
     church?: string;
     district?: string;
-    conference?: string;
+    conferenceId?: string;
     history?: string;
     description?: string;
     contactInfo?: string;
