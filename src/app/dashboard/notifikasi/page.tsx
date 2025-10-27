@@ -51,7 +51,7 @@ export default function NotifikasiPage() {
                         </CardContent>
                     </Card>
                 )}
-                {notifications?.map((notification) => (
+                {notifications?.sort((a, b) => (b.createdAt?.seconds ?? 0) - (a.createdAt?.seconds ?? 0)).map((notification) => (
                     <Card key={notification.id}>
                         <CardHeader className="flex-row items-start gap-4 space-y-0">
                            <div className="bg-primary/10 text-primary p-2 rounded-full mt-1">
