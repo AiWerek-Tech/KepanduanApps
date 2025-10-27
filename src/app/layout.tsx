@@ -7,8 +7,8 @@ import Footer from '@/components/layout/footer';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 
 export const metadata: Metadata = {
-  title: "Adventurer's Compass",
-  description: 'Platform digital interaktif untuk pembelajaran dan pelatihan Kepanduan Advent.',
+  title: "Adventist Youth Junior Club Management System",
+  description: 'Platform digital terpadu untuk manajemen klub dan pembelajaran Kepanduan Advent.',
 };
 
 export default function RootLayout({

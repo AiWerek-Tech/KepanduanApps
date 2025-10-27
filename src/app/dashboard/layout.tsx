@@ -29,9 +29,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <Sidebar>
         <SidebarHeader>
           <div className="flex items-center gap-2">
-            <AppLogo className="size-6 text-primary" />
+            <AppLogo className="size-8" />
             <span className="text-lg font-semibold font-headline">
-              Adventurer's Compass
+              AYJ CMS
             </span>
           </div>
         </SidebarHeader>

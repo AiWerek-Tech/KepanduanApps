@@ -20,12 +20,12 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container flex h-14 items-center">
+      <div className="container flex h-16 items-center">
         <div className="mr-4 flex items-center">
-          <Link href="/" className="flex items-center space-x-2">
-            <AppLogo className="h-6 w-6 text-primary" />
-            <span className="font-bold font-headline sm:inline-block">
-              Adventurer's Compass
+          <Link href="/" className="flex items-center space-x-3">
+            <AppLogo className="h-10 w-10" />
+            <span className="hidden font-bold font-headline sm:inline-block">
+              AYJ Club Management
             </span>
           </Link>
         </div>
@@ -64,8 +64,8 @@ export default function Header() {
               <div className="flex flex-col h-full">
                 <div className="flex items-center justify-between border-b pb-4">
                   <Link href="/" className="flex items-center space-x-2" onClick={() => setIsMobileMenuOpen(false)}>
-                    <AppLogo className="h-6 w-6 text-primary" />
-                    <span className="font-bold">Adventurer's Compass</span>
+                    <AppLogo className="h-8 w-8" />
+                    <span className="font-bold">AYJ CMS</span>
                   </Link>
                 </div>
                 <nav className="flex-1 mt-6">
