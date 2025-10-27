@@ -13,6 +13,9 @@ import {
   BookCopy,
   Shirt,
   Award,
+  BookMarked,
+  Bell,
+  MessageSquare,
 } from 'lucide-react';
 import type { RecommendContentInput } from '@/ai/flows/content-recommendation';
 
@@ -70,6 +73,16 @@ export const dashboardNavItems = [
     href: '/materi',
     label: 'Materi',
     icon: BookOpen,
+  },
+  {
+    href: '/refleksi',
+    label: 'Refleksi',
+    icon: MessageSquare,
+  },
+  {
+    href: '/notifikasi',
+    label: 'Notifikasi',
+    icon: Bell,
   },
   {
     href: '/perjanjian',

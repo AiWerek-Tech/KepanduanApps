@@ -58,6 +58,13 @@
             "youtubeUrl": {
                 "type": "string",
                 "format": "uri"
+            },
+            "category": {
+                "type": "string"
+            },
+            "classType": {
+                "type": "string",
+                "enum": ["Adventurer", "Pathfinder", "Master Guide"]
             }
         },
         "required": ["title"]
@@ -95,7 +102,8 @@
                 "type": "string"
             },
             "userId": {
-                "type": "string"
+                "type": "string",
+                "description": "Optional: If empty, notification is for all users."
             },
             "createdAt": {
                 "type": "string",
