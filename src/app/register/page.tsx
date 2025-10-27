@@ -90,8 +90,8 @@ export default function RegisterPage() {
         displayName: values.fullName,
         photoURL: user.photoURL || '',
         appRole: values.appRole,
-        conferenceId: values.conferenceId || undefined,
-        clubId: values.clubId || undefined,
+        conferenceId: values.conferenceId === 'NONE' ? undefined : values.conferenceId,
+        clubId: values.clubId === 'NONE' ? undefined : values.clubId,
         createdAt: serverTimestamp() as any,
       };
       
@@ -218,7 +218,7 @@ export default function RegisterPage() {
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="">Tidak ada</SelectItem>
+                        <SelectItem value="NONE">Tidak ada</SelectItem>
                         {conferences?.map(conf => (
                             <SelectItem key={conf.id} value={conf.id}>{conf.name}</SelectItem>
                         ))}
@@ -241,7 +241,7 @@ export default function RegisterPage() {
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="">Tidak ada</SelectItem>
+                        <SelectItem value="NONE">Tidak ada</SelectItem>
                         {clubs?.map(club => (
                             <SelectItem key={club.id} value={club.id}>{club.name}</SelectItem>
                         ))}

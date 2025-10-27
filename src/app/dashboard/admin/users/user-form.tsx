@@ -86,8 +86,8 @@ export default function UserForm({ userProfile, onSuccess }: UserFormProps) {
 
     const dataToUpdate = {
         appRole: values.appRole,
-        clubId: values.clubId || null,
-        conferenceId: values.conferenceId || null,
+        clubId: values.clubId === 'NONE' ? null : values.clubId || null,
+        conferenceId: values.conferenceId === 'NONE' ? null : values.conferenceId || null,
     };
 
     setDoc(userDocRef, dataToUpdate, { merge: true })
@@ -165,7 +165,7 @@ export default function UserForm({ userProfile, onSuccess }: UserFormProps) {
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="">None</SelectItem>
+                      <SelectItem value="NONE">None</SelectItem>
                       {conferences?.map(conf => (
                           <SelectItem key={conf.id} value={conf.id}>{conf.name}</SelectItem>
                       ))}
@@ -188,7 +188,7 @@ export default function UserForm({ userProfile, onSuccess }: UserFormProps) {
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="">None</SelectItem>
+                      <SelectItem value="NONE">None</SelectItem>
                       {clubs?.map(club => (
                           <SelectItem key={club.id} value={club.id}>{club.name}</SelectItem>
                       ))}
