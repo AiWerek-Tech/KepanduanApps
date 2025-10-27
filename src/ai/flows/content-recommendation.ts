@@ -60,7 +60,7 @@ const recommendContentPrompt = ai.definePrompt({
   name: 'recommendContentPrompt',
   input: {schema: RecommendContentInputSchema},
   output: {schema: RecommendContentOutputSchema},
-  prompt: `You are a content recommendation system for an educational platform called Kepanduan Advent.
+  prompt: `You are a content recommendation system for an educational platform called Adventist Youth Junior Club Management System.
 
   Based on the user's profile, their interests, their progress, and the available content, recommend the most relevant content modules for the user.
 

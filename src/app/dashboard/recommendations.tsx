@@ -39,7 +39,7 @@ export default async function Recommendations() {
             </CardContent>
             <CardFooter>
               <Button asChild className="w-full group">
-                <Link href="#">
+                <Link href={`/dashboard/materi/${rec.moduleId}`}>
                   Mulai Belajar <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </Link>
               </Button>
