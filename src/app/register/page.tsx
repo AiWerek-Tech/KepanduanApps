@@ -8,7 +8,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
-
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -119,12 +118,12 @@ export default function RegisterPage() {
       let description = 'Terjadi kesalahan. Silakan coba lagi.';
       if (error.code === 'auth/email-already-in-use') {
         description = 'Email ini sudah terdaftar. Silakan gunakan email lain atau masuk.';
-      } else if (error.code?.includes('blocked')) {
-        description = 'Pendaftaran saat ini diblokir oleh konfigurasi proyek. Silakan hubungi admin.';
-      }
-      else if (error instanceof FirestorePermissionError) {
+      } else if (error.code?.includes('blocked') || error.code === 'auth/requests-to-this-api-identitytoolkit-method-google.cloud.identitytoolkit.v1.authenticationservice.signup-are-blocked.') {
+        description = 'Pendaftaran akun baru diblokir oleh konfigurasi keamanan proyek ini. Harap hubungi administrator.';
+      } else if (error instanceof FirestorePermissionError) {
         description = 'Gagal menyimpan profil pengguna. Anda mungkin tidak memiliki izin.';
       }
+
       toast({
         variant: 'destructive',
         title: 'Pendaftaran Gagal',
@@ -196,7 +195,7 @@ export default function RegisterPage() {
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder="Pilih sebuah peran" />
-                        </SelectTrigger>
+                        </Trigger>
                       </FormControl>
                       <SelectContent>
                         {appRoles.map(role => (
